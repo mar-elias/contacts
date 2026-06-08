@@ -1,0 +1,23 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!--themes-->
+    <style name="Theme.AppCompat.Light.NoActionBar.Customized">
+        <item name="imageButtonWithTint">@style/TransparentImageButton</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:ignore="NewApi">true</item>
+    </style>
+
+    <style name="Theme.AppCompat.NoActionBar.Customized">
+        <item name="imageButtonWithTint">@style/TransparentImageButton</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+    </style>
+
+
+    <!--custom styles-->
+    <style name="TransparentImageButton">
+        <item name="android:background">?selectableItemBackground</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+
+</resources>

@@ -1,0 +1,14 @@
+<resources>
+    <declare-styleable name="InputFieldCollection">
+        <attr name="android:entries" />
+        <attr name="android:hint" />
+        <attr name="android:title" />
+        <attr name="android:inputType" />
+        <attr name="reorderable" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="ImageButtonWithTint">
+        <attr name="android:src" />
+    </declare-styleable>
+    <attr name="imageButtonWithTint" format="reference" />
+</resources>

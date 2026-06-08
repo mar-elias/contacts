@@ -1,0 +1,124 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:fitsSystemWindows="true">
+
+    <include layout="@layout/appbar" />
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="10dp">
+
+            <ImageView
+                android:id="@+id/app_icon"
+                android:layout_width="300dp"
+                android:layout_height="300dp"
+                android:padding="16dp"
+                android:layout_gravity="center_horizontal"
+                android:src="@drawable/saints_full"
+                android:layout_marginBottom="0dp"/>
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/content_about"
+                android:autoLink="none"
+                android:linksClickable="true"/>
+
+            <TableLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="30dp"
+                android:shrinkColumns="1">
+
+                <TableRow>
+
+                    <TextView
+                        android:padding="3dp"
+                        android:text="@string/version"
+                        android:textAppearance="?android:textAppearanceSearchResultTitle"
+                        android:textSize="18sp" />
+
+                    <androidx.appcompat.widget.AppCompatTextView
+                        android:id="@+id/version"
+                        android:padding="3dp" />
+                </TableRow>
+
+                <TableRow android:gravity="fill">
+                    <TextView
+                        android:padding="3dp"
+                        android:text="Website"
+                        android:textAppearance="?android:textAppearanceSearchResultTitle"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:autoLink="web"
+                        android:padding="3dp"
+                        android:text="https://github.com/mar-elias/contacts/" />
+                </TableRow>
+
+                <TableRow android:gravity="fill">
+                    <TextView
+                        android:padding="3dp"
+                        android:text="Privacy Policy"
+                        android:textAppearance="?android:textAppearanceSearchResultTitle"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:autoLink="web"
+                        android:padding="3dp"
+                        android:text="https://github.com/mar-elias/contacts/blob/master/PRIVACY-POLICY.md" />
+                </TableRow>
+
+                <TableRow android:gravity="fill">
+                    <TextView
+                        android:padding="3dp"
+                        android:text="Source Code"
+                        android:textAppearance="?android:textAppearanceSearchResultTitle"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:autoLink="web"
+                        android:padding="3dp"
+                        android:text="https://github.com/mar-elias/marelias-contacts" />
+                </TableRow>
+
+                <TableRow android:gravity="fill">
+                    <TextView
+                        android:padding="3dp"
+                        android:text="OpenContacts"
+                        android:textAppearance="?android:textAppearanceSearchResultTitle"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:autoLink="web"
+                        android:padding="3dp"
+                        android:text="https://gitlab.com/sultanahamer/OpenContacts" />
+                </TableRow>
+
+                <TableRow android:gravity="fill">
+                    <TextView
+                        android:padding="3dp"
+                        android:text="LICENSES"
+                        android:textAppearance="?android:textAppearanceSearchResultTitle"
+                        android:textSize="18sp" />
+
+                    <TextView
+                        android:autoLink="web"
+                        android:padding="3dp"
+                        android:text="GNU GPLv3: Code base\nBSD: https://mvnrepository.com/artifact/com.googlecode.ez-vcard/ez-vcard\nAPACHE 2.0: https://mvnrepository.com/artifact/com.opencsv/opencsv\nAPACHE 2.0: https://github.com/xyxyLiu/Edit-Spinner\nAPACHE 2.0: https://github.com/MichaelRocks/libphonenumber-android\nMIT: https://github.com/thomashaertel/MultiSpinner\nMIT: https://github.com/chennaione/sugar\nMIT: https://github.com/javadev/underscore-java" />
+                </TableRow>
+
+
+            </TableLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

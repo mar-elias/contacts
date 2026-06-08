@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/image_button_edit_contact"
+        android:icon="@drawable/edit"
+        android:title="@string/edit_contact"
+        app:showAsAction="always" />
+    <item
+        android:id="@+id/image_button_delete_contact"
+        android:icon="@drawable/delete"
+        android:title="@string/deletecontact"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/image_button_export_to_contacts_app"
+        android:icon="@drawable/import_export"
+        android:title="@string/exporttophonecontacts"
+        app:showAsAction="never" />
+</menu>

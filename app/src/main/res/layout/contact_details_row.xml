@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:background="?android:selectableItemBackground"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <org.marelias.contacts.components.ImageButtonWithTint
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/ic_chat_black_24dp"
+        android:id="@+id/button_message"
+        android:layout_alignParentRight="true"
+        android:layout_alignParentEnd="true" />
+
+    <org.marelias.contacts.views.SocialAppButton
+        style="@style/TransparentImageButton"
+        android:visibility="gone"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/ic_whatsapp"
+        android:id="@+id/button_social"
+        android:layout_marginRight="10dp"
+        android:layout_toLeftOf="@id/button_message"
+        android:layout_marginEnd="10dp"
+        android:layout_toStartOf="@id/button_message" />
+
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:layout_toLeftOf="@id/button_social"
+        android:layout_marginLeft="4dp"
+        android:textColor="?android:textColorPrimary"
+        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toRightOf="@id/button_primary_number"
+        android:id="@+id/textview_phone_number"
+        android:layout_marginStart="4dp"
+        android:layout_toEndOf="@id/button_primary_number"
+        android:layout_toStartOf="@id/button_social" />
+
+    <androidx.appcompat.widget.AppCompatTextView
+        android:layout_marginLeft="4dp"
+        android:textColor="?android:textColorSecondary"
+        android:id="@+id/phone_number_type"
+        android:layout_below="@id/textview_phone_number"
+        android:layout_toRightOf="@id/button_primary_number"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_toEndOf="@id/button_primary_number"
+        android:layout_marginStart="4dp" />
+
+    <org.marelias.contacts.components.ImageButtonWithTint
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:src="@drawable/ic_star_empty_24dp"
+        android:id="@+id/button_primary_number"
+        android:layout_alignParentLeft="true"
+        android:layout_alignParentStart="true" />
+</RelativeLayout>

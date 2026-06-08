@@ -1,0 +1,3 @@
+include ':app'
+include ':editspinner'
+project(':editspinner').projectDir = new File(settingsDir, 'thirdparty/Edit-Spinner/editspinner')
