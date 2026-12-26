@@ -2,6 +2,7 @@ apply plugin: 'com.android.application'
 
 android {
     compileSdkVersion 35
+    buildToolsVersion "36.0.0"
     defaultConfig {
         resValue "string", "manifest_package_id", "org.marelias.contacts"
         applicationId "org.marelias.contacts"
@@ -12,7 +13,10 @@ android {
         minSdkVersion 24
         //noinspection ExpiredTargetSdkVersion
         targetSdkVersion 35
-        setProperty("archivesBaseName", applicationId + "-v" + versionCode + "-" + versionName) // This will set the output compiled name
+    }
+
+    base {
+        archivesName = "org.marelias.contacts-v1402-1.4.2" // output compiled name
     }
 
     signingConfigs {
@@ -21,13 +25,17 @@ android {
     buildTypes {
         release {
             minifyEnabled true
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
     compileOptions {
         targetCompatibility 1.8
         sourceCompatibility 1.8
+    }
+    buildFeatures {
+        buildConfig true
+        resValues true
     }
     namespace 'org.marelias.contacts'
 }

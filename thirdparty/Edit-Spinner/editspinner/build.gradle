@@ -3,7 +3,7 @@ apply plugin: 'com.android.library'
 android {
     namespace 'com.reginald.editspinner'
     compileSdkVersion rootProject.ext.has('compileSdkVersion') ? rootProject.ext.compileSdkVersion : 28
-    buildToolsVersion rootProject.ext.has('buildToolsVersion') ? rootProject.ext.buildToolsVersion : "28.0.3"
+    buildToolsVersion rootProject.ext.has('buildToolsVersion') ? rootProject.ext.buildToolsVersion : "36.0.0"
 
     defaultConfig {
         minSdkVersion rootProject.ext.has('minSdkVersion') ? rootProject.ext.minSdkVersion : 11
@@ -11,10 +11,13 @@ android {
 
         buildConfigField("boolean", "DEBUG_LOG", rootProject.ext.has('DEBUG_LOG') ? rootProject.ext.DEBUG_LOG : "false")
     }
+    buildFeatures {
+        buildConfig true
+    }
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
