@@ -152,10 +152,6 @@ public class VCardUtils {
         return write(vcard).version(VCardVersion.V4_0).caretEncoding(true).go();
     }
 
-    public static VCard mergeVCardStrings(String primaryVCardString, String secondaryVCardString, Context context) throws IOException {
-        return mergeVCards(getVCardFromString(secondaryVCardString), getVCardFromString(primaryVCardString), context);
-    }
-
     public static void markFavoriteInVCard(boolean isFavorite, VCard vcard) {
         vcard.setExtendedProperty(X_FAVORITE_EXTENDED_VCARD_PROPERTY, String.valueOf(isFavorite));
     }

@@ -205,10 +205,7 @@
     <string name="save">Save</string>
     <string name="toggle_contact_actions">Toggle contact actions</string>
     <string name="toggle_contact_actions_summary">Toggle call and message actions position</string>
-    <string name="merge">Merge</string>
-    <string name="failed_merging_a_contact">Not able to merge one of the contacts</string>
     <string name="choose_a_contact">Choose a contact</string>
-    <string name="auto_merge_complete">Auto merge complete, merged %1$d</string>
     <string name="should_use_system_app">Force system\'s phone app to call</string>
     <string name="should_use_system_app_summary">Will call only using system\'s default phone app than giving options</string>
     <string name="dialer">Dialer</string>
@@ -219,7 +216,6 @@
     <string name="group_name">Group name</string>
     <string name="add_contacts">Add contacts</string>
     <string name="edit_group">Edit group</string>
-    <string name="Automerge">AutoMerge</string>
     <string name="no_groups_found">No groups found. Add one to start</string>
     <string name="add_group">Add group</string>
     <string name="are_you_sure">Are you sure?</string>

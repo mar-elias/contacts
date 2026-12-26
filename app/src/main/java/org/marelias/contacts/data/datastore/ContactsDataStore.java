@@ -14,15 +14,12 @@ import static org.marelias.contacts.interfaces.DataStoreChangeListener.DELETION;
 import static org.marelias.contacts.interfaces.DataStoreChangeListener.REFRESH;
 import static org.marelias.contacts.interfaces.DataStoreChangeListener.UPDATION;
 import static org.marelias.contacts.utils.AndroidUtils.processAsync;
-import static org.marelias.contacts.utils.AndroidUtils.toastFromNonUIThread;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.isT9PinyinEnabled;
 import static org.marelias.contacts.utils.VCardUtils.markFavoriteInVCard;
-import static org.marelias.contacts.utils.VCardUtils.mergeVCardStrings;
 
 import android.content.Context;
 import android.os.AsyncTask;
 import android.text.TextUtils;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -36,13 +33,11 @@ import java.util.Collections;
 import java.util.List;
 
 import ezvcard.VCard;
-import org.marelias.contacts.R;
 import org.marelias.contacts.domain.Contact;
 import org.marelias.contacts.interfaces.DataStoreChangeListener;
 import org.marelias.contacts.orm.Favorite;
 import org.marelias.contacts.orm.TemporaryContact;
 import org.marelias.contacts.orm.VCardData;
-import org.marelias.contacts.utils.AndroidUtils;
 import org.marelias.contacts.utils.DomainUtils;
 
 public class ContactsDataStore {
@@ -277,36 +272,6 @@ public class ContactsDataStore {
 
     public static boolean isFavorite(Contact contact) {
         return getFavorites().contains(contact);
-    }
-
-    public static void mergeContacts(Contact primaryContact, Contact secondaryContact, Context context) throws IOException {
-        VCardData primaryVCardData = VCardData.getVCardData(primaryContact.id);
-        VCardData secondaryVCardData = VCardData.getVCardData(secondaryContact.id);
-        VCard mergedVCard = mergeVCardStrings(primaryVCardData.vcardDataAsString, secondaryVCardData.vcardDataAsString, context);
-        removeContact(secondaryContact);
-        updateContact(primaryContact.id, primaryContact.primaryPhoneNumber.phoneNumber, mergedVCard, context);
-    }
-
-    public static void mergeContacts(List<Contact> contactsToMerge, Context context) {
-        if (contactsToMerge == null || contactsToMerge.size() < 2) return;
-        final Contact firstContact = U.first(contactsToMerge);
-        U.chain(contactsToMerge)
-            .rest()
-            .forEach(contactToMerge -> {
-                try {
-                    mergeContacts(firstContact, contactToMerge, context);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                    AndroidUtils.toastFromNonUIThread(R.string.failed_merging_a_contact, Toast.LENGTH_SHORT, context);
-                    // this happened coz of not being able to read contact data from vcard table. So, its fine if its not merged finally
-                } catch (NullPointerException e) {
-                    e.printStackTrace();
-                    AndroidUtils.toastFromNonUIThread(R.string.error_while_loading_contact, Toast.LENGTH_SHORT, context);
-                } catch (Exception e){
-                    e.printStackTrace();
-                    AndroidUtils.toastFromNonUIThread(R.string.unexpected_error_happened, Toast.LENGTH_SHORT, context);
-                }
-            });
     }
 
     public static List<Contact> getContactsMatchingT9(String t9Text) {

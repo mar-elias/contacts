@@ -329,9 +329,6 @@ public class MainActivity extends AppBaseActivity {
         });
 
         menu.findItem(R.id.action_import).setOnMenuItemClickListener(getMenuItemClickHandlerFor(this::importContacts));
-        menu.findItem(R.id.action_merge).setOnMenuItemClickListener(getMenuItemClickHandlerFor(() ->
-            startActivity(new Intent(this, MergeContactsActivity.class))
-        ));
 
         if (contactsFragment != null)
             contactsFragment.configureSearchInMenu(searchView);

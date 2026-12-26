@@ -72,7 +72,6 @@
         <activity android:name="org.marelias.contacts.activities.AboutActivity" />
         <activity android:name="org.marelias.contacts.activities.AddToContactActivity" />
         <activity android:name="org.marelias.contacts.activities.CrashReportingActivity" />
-        <activity android:name="org.marelias.contacts.activities.MergeContactsActivity" />
 
         <activity
             android:name="org.marelias.contacts.activities.ContactDetailsActivity"

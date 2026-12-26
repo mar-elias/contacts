@@ -69,11 +69,6 @@
         app:showAsAction="never">
 
     <item
-        android:id="@+id/action_merge"
-        android:title="@string/merge"
-        app:showAsAction="never" />
-
-    <item
         android:id="@+id/action_preferences"
         android:title="@string/Preferences"
         app:showAsAction="never" />
