@@ -134,6 +134,7 @@ public class MainActivity extends AppBaseActivity {
 
     private void showDialerWithNumber(String number) {
         runOnMainDelayed(() -> {
+            if (viewPager == null || dialerFragment == null) return;
             viewPager.setCurrentItem(DIALER_TAB_INDEX);
             dialerFragment.setNumber(number);
         }, 500);

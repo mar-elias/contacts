@@ -47,6 +47,7 @@ public class DialerFragment extends AppBaseFragment implements SelectableTab {
     private EditText dialPadEditText;
     private ListView searchList;
     private ContactsListViewAdapter searchListAdapter;
+    private String pendingNumber;
 
     @Nullable
     @Override
@@ -72,6 +73,10 @@ public class DialerFragment extends AppBaseFragment implements SelectableTab {
         setupSearchList(view);
         String unknownContactString = context.getString(R.string.unknown);
         dialPadEditText = view.findViewById(R.id.editText_dialpad_number);
+        if (pendingNumber != null) {
+            dialPadEditText.setText(pendingNumber);
+            pendingNumber = null;
+        }
         dialPadEditText.addTextChangedListener(new TextWatcher() {
             @Override
             public void beforeTextChanged(CharSequence s, int start, int count, int after) {
@@ -144,6 +149,10 @@ public class DialerFragment extends AppBaseFragment implements SelectableTab {
     }
 
     public void setNumber(String number) {
+        if (dialPadEditText == null) {
+            pendingNumber = number;
+            return;
+        }
         dialPadEditText.setText(number);
     }
 
@@ -209,14 +218,17 @@ public class DialerFragment extends AppBaseFragment implements SelectableTab {
 
     @Override
     public void onSelect() {
-        if (this.view == null) return;
+        if (view == null || context == null) return;
         EditText editText = dialPadEditText == null ? (EditText) view.findViewById(R.id.editText_dialpad_number) : dialPadEditText;
+        if (editText == null) return;
         AndroidUtils.showSoftKeyboard(editText, context);
     }
 
     @Override
     public void onUnSelect() {
+        if (view == null || context == null) return;
         EditText editText = dialPadEditText == null ? (EditText) view.findViewById(R.id.editText_dialpad_number) : dialPadEditText;
+        if (editText == null) return;
         AndroidUtils.hideSoftKeyboard(editText, context);
     }
 }

@@ -195,6 +195,7 @@ public abstract class ContactChooserActivityBase extends AppBaseActivity {
     }
 
     private void setFilterInCaseExisting() {
+        if (searchView == null || adapter == null) return;
         CharSequence query = searchView.getQuery();
         if (TextUtils.isEmpty(query)) return;
         adapter.getFilter().filter(query);
