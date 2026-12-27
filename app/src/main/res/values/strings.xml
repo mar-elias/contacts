@@ -252,8 +252,6 @@
     <string name="t9_pinyin_summary" tools:ignore="MissingTranslation">Translate chinese to pinyin english to support T9</string>
     <string name="share_as_text" tools:ignore="MissingTranslation">Share as text</string>
     <string name="name" tools:ignore="MissingTranslation">Name</string>
-    <string name="temp_contact" tools:ignore="MissingTranslation">Temporary contact</string>
-    <string name="mark_contact_as_temporary" tools:ignore="MissingTranslation">Mark contact as temporary?</string>
     <string name="social_app_long_press" tools:ignore="MissingTranslation">Long press social app icon</string>
     <string name="long_press_social_app_help_text" tools:ignore="MissingTranslation">Upon long press of social app icon in call log or contacts, we can access all social app integrations available</string>
     <string name="datasource_permissions_asking_text" tools:ignore="MissingTranslation">App with above details is requesting the following permissions</string>

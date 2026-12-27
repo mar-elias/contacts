@@ -5,8 +5,6 @@ import static java.util.Calendar.DAY_OF_MONTH;
 import static java.util.Calendar.MONTH;
 import static java.util.Calendar.YEAR;
 import static org.marelias.contacts.data.datastore.ContactsDataStore.*;
-import static org.marelias.contacts.data.datastore.ContactsDataStore.addTemporaryContact;
-import static org.marelias.contacts.utils.AndroidUtils.wrapInConfirmation;
 import static org.marelias.contacts.utils.Common.getCalendarInstanceAt;
 import static org.marelias.contacts.utils.DomainUtils.defaultPhoneNumberTypeTranslatedText;
 import static org.marelias.contacts.utils.VCardUtils.getMobileNumber;
@@ -17,7 +15,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import com.google.android.material.textfield.TextInputEditText;
 
-import androidx.appcompat.widget.AppCompatCheckBox;
 import androidx.core.util.Pair;
 
 import android.provider.ContactsContract;
@@ -58,7 +55,6 @@ import org.marelias.contacts.utils.VCardUtils;
 
 public class EditContactActivity extends AppBaseActivity {
     Contact contact = null;
-    boolean isTemporaryContactBefore = false;
     public static final String INTENT_EXTRA_BOOLEAN_ADD_NEW_CONTACT = "add_new_contact";
     public static final String INTENT_EXTRA_CONTACT_CONTACT_DETAILS = "contact_details";
     public static final String INTENT_EXTRA_STRING_PHONE_NUMBER = ContactsContract.Intents.Insert.PHONE;
@@ -71,7 +67,6 @@ public class EditContactActivity extends AppBaseActivity {
     private TextInputEditText notesTextInputEditText;
     private TextInputEditText websiteTextInputEditText;
     private TextInputEditText dateOfBirthTextInputEditText;
-    private AppCompatCheckBox temporaryContactCheckbox;
     private Date selectedBirthDay;
     private MultiSpinner groupsSpinner;
 
@@ -98,7 +93,6 @@ public class EditContactActivity extends AppBaseActivity {
                 finish();
             }
             toolbar.setTitle(contact.firstName);
-            isTemporaryContactBefore = ContactsDataStore.isTemporary(contact.id);
             try {
                 vcardBeforeEdit = getVCardFromString(getVCardData(contact.id).vcardDataAsString);
             } catch (IOException e) {
@@ -122,10 +116,6 @@ public class EditContactActivity extends AppBaseActivity {
             }, dateOfBirthInstance.get(YEAR), dateOfBirthInstance.get(MONTH), dateOfBirthInstance.get(DAY_OF_MONTH)).show();
         };
         findViewById(R.id.date_of_birth).setOnClickListener(onBirthDayClickListener);
-        temporaryContactCheckbox.setOnCheckedChangeListener((buttonView, isChecked) -> {
-            if(isChecked) wrapInConfirmation(() -> {}, () -> buttonView.setChecked(false), R.string.mark_contact_as_temporary, this);
-        });
-
     }
 
     private void attachViewsToInstanceVariables() {
@@ -137,7 +127,6 @@ public class EditContactActivity extends AppBaseActivity {
         websiteTextInputEditText = findViewById(R.id.website);
         dateOfBirthTextInputEditText = findViewById(R.id.date_of_birth);
         groupsSpinner = findViewById(R.id.groups);
-        temporaryContactCheckbox = findViewById(R.id.temp_contact_checkbox);
     }
 
     @Override
@@ -162,7 +151,6 @@ public class EditContactActivity extends AppBaseActivity {
 
         editText_firstName.setText(contact.firstName);
         editText_lastName.setText(contact.lastName);
-        temporaryContactCheckbox.setChecked(isTemporaryContactBefore);
     }
 
     private void fillGroups() {
@@ -234,16 +222,10 @@ public class EditContactActivity extends AppBaseActivity {
 
         ContactGroupsDataStore.ensureComputed();
         VCard vcardAfterEdit = createVCardFromInputFields(firstName, lastName);
-        boolean markAsTemporary = temporaryContactCheckbox.isChecked();
         if (addingNewContact) {
-            if (markAsTemporary) addTemporaryContact(vcardAfterEdit, this);
-            else addContact(vcardAfterEdit, this);
+            addContact(vcardAfterEdit, this);
         } else {
             updateContact(contact.id, getPrimaryPhoneNumberForSave(), vcardAfterEdit, this);
-            updateTemporaryStatus(markAsTemporary, contact.id);
-        }
-        if (temporaryContactCheckbox.isChecked()) {
-
         }
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
         finish();

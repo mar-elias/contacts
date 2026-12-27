@@ -24,7 +24,6 @@ import org.marelias.contacts.utils.Common;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.UUID;
@@ -34,7 +33,6 @@ import ezvcard.property.Telephone;
 import org.marelias.contacts.orm.Contact;
 import org.marelias.contacts.orm.Favorite;
 import org.marelias.contacts.orm.PhoneNumber;
-import org.marelias.contacts.orm.TemporaryContact;
 import org.marelias.contacts.orm.VCardData;
 import org.marelias.contacts.utils.Triplet;
 import org.marelias.contacts.utils.VCardUtils;
@@ -236,27 +234,5 @@ public class ContactsDBHelper {
         contact.pinyinName = contact.getFullName();
         contact.save();
         return contact;
-    }
-
-    public static List<TemporaryContact> getTemporaryContactDetails() {
-        return TemporaryContact.listAll(TemporaryContact.class);
-    }
-
-    public static void markContactAsTemporary(long id) {
-        new TemporaryContact(getDBContactWithId(id), new Date()).save();
-    }
-
-    public static void unmarkContactAsTemporary(long id) {
-        Common.forEach(TemporaryContact.find(TemporaryContact.class, "contact = ?", "" + id),
-            tempContact -> tempContact.delete()
-        );
-    }
-
-    public static boolean isTemporary(long id){
-        return !TemporaryContact.find(TemporaryContact.class, "contact = ?", "" + id).isEmpty();
-    }
-
-    public static TemporaryContact getTemporaryContactDetails(long id) {
-        return TemporaryContact.find(TemporaryContact.class, "contact = ?", "" + id).get(0);
     }
 }

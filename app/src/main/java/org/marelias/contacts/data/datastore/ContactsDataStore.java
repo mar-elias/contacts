@@ -2,8 +2,6 @@ package org.marelias.contacts.data.datastore;
 
 import static java.util.Collections.emptyList;
 import static org.marelias.contacts.data.datastore.ContactGroupsDataStore.computeGroupsAsync;
-import static org.marelias.contacts.data.datastore.ContactsDBHelper.markContactAsTemporary;
-import static org.marelias.contacts.data.datastore.ContactsDBHelper.unmarkContactAsTemporary;
 import static org.marelias.contacts.data.datastore.DataStoreState.LOADED;
 import static org.marelias.contacts.data.datastore.DataStoreState.LOADING;
 import static org.marelias.contacts.data.datastore.DataStoreState.NONE;
@@ -37,7 +35,6 @@ import ezvcard.VCard;
 import org.marelias.contacts.domain.Contact;
 import org.marelias.contacts.interfaces.DataStoreChangeListener;
 import org.marelias.contacts.orm.Favorite;
-import org.marelias.contacts.orm.TemporaryContact;
 import org.marelias.contacts.orm.VCardData;
 import org.marelias.contacts.utils.DomainUtils;
 
@@ -88,17 +85,11 @@ public class ContactsDataStore {
         return newContactWithDatabaseId.getId();
     }
 
-    public static void addTemporaryContact(VCard vcard, Context context) {
-        long contactId = addContact(vcard, context);
-        updateTemporaryStatus(true, contactId);
-    }
-
     public static void removeContact(Contact contact) {
         if (contacts.remove(contact)) {
             ContactsDBHelper.deleteContactInDB(contact.id);
             notifyListenersAsync(DELETION, contact);
             removeFavorite(contact);
-            unmarkContactAsTemporary(contact.id);
             ContactGroupsDataStore.handleContactDeletion(contact);
         }
     }
@@ -280,19 +271,6 @@ public class ContactsDataStore {
     public static List<Contact> getContactsMatchingT9(String t9Text) {
         if (contacts == null) return emptyList();
         return DomainUtils.filterContactsBasedOnT9Text(t9Text, contacts);
-    }
-
-    public static void updateTemporaryStatus(boolean markAsTemporary, long id) {
-        if(markAsTemporary) markContactAsTemporary(id);
-        else unmarkContactAsTemporary(id);
-    }
-
-    public static List<TemporaryContact> getTemporaryContactDetails() {
-        return ContactsDBHelper.getTemporaryContactDetails();
-    }
-
-    public static boolean isTemporary(long id) {
-        return ContactsDBHelper.isTemporary(id);
     }
 
 }

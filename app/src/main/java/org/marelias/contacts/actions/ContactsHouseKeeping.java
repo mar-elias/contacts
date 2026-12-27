@@ -25,7 +25,6 @@ public class ContactsHouseKeeping {
 
     private void performHouseKeeping(List<Contact> allContacts) {
         new AutoContactsExporter().perform(allContacts, context);
-        new DeleteTemporaryContacts().perform(allContacts, context);
     }
 
 }
