@@ -11,9 +11,11 @@ import static org.marelias.contacts.utils.VCardUtils.getMobileNumber;
 import static org.marelias.contacts.utils.VCardUtils.getVCardFromString;
 
 import android.app.DatePickerDialog;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import androidx.core.util.Pair;
 
@@ -67,6 +69,7 @@ public class EditContactActivity extends AppBaseActivity {
     private TextInputEditText notesTextInputEditText;
     private TextInputEditText websiteTextInputEditText;
     private TextInputEditText dateOfBirthTextInputEditText;
+    private TextInputLayout dateOfBirthTextInputLayout;
     private Date selectedBirthDay;
     private MultiSpinner groupsSpinner;
 
@@ -107,15 +110,34 @@ public class EditContactActivity extends AppBaseActivity {
             Calendar dateOfBirthInstance = Calendar.getInstance();
             if (selectedBirthDay != null)
                 dateOfBirthInstance = getCalendarInstanceAt(selectedBirthDay.getTime());
-            else if (birthday != null)
+            else if (birthday != null && birthday.getDate() != null)
                 dateOfBirthInstance = getCalendarInstanceAt(birthday.getDate().getTime());
-            new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
+            DatePickerDialog datePickerDialog = new DatePickerDialog(this, (view, year, month, dayOfMonth) -> {
                 Calendar selectedCalendar = getCalendarInstanceAt(year, month, dayOfMonth);
                 ((TextInputEditText) v).setText(AndroidUtils.getFormattedDate(selectedCalendar.getTime()));
                 selectedBirthDay = selectedCalendar.getTime();
-            }, dateOfBirthInstance.get(YEAR), dateOfBirthInstance.get(MONTH), dateOfBirthInstance.get(DAY_OF_MONTH)).show();
+                updateBirthdayClearButton();
+            }, dateOfBirthInstance.get(YEAR), dateOfBirthInstance.get(MONTH), dateOfBirthInstance.get(DAY_OF_MONTH));
+            datePickerDialog.setButton(DialogInterface.BUTTON_NEUTRAL, getString(R.string.clear_date_of_birth), (dialog, which) -> clearDateOfBirth());
+            datePickerDialog.show();
         };
         findViewById(R.id.date_of_birth).setOnClickListener(onBirthDayClickListener);
+        findViewById(R.id.date_of_birth).setOnLongClickListener(v -> {
+            clearDateOfBirth();
+            return true;
+        });
+        dateOfBirthTextInputLayout.setEndIconOnClickListener(v -> clearDateOfBirth());
+    }
+
+    private void clearDateOfBirth() {
+        selectedBirthDay = null;
+        dateOfBirthTextInputEditText.setText("");
+        updateBirthdayClearButton();
+    }
+
+    private void updateBirthdayClearButton() {
+        boolean hasBirthday = !TextUtils.isEmpty(dateOfBirthTextInputEditText.getText());
+        dateOfBirthTextInputLayout.setEndIconVisible(hasBirthday);
     }
 
     private void attachViewsToInstanceVariables() {
@@ -126,6 +148,7 @@ public class EditContactActivity extends AppBaseActivity {
         notesTextInputEditText = findViewById(R.id.notes);
         websiteTextInputEditText = findViewById(R.id.website);
         dateOfBirthTextInputEditText = findViewById(R.id.date_of_birth);
+        dateOfBirthTextInputLayout = findViewById(R.id.date_of_birth_text_input_layout);
         groupsSpinner = findViewById(R.id.groups);
     }
 
@@ -170,8 +193,11 @@ public class EditContactActivity extends AppBaseActivity {
 
     private void fillDateOfBirth() {
         Birthday birthday = vcardBeforeEdit.getBirthday();
-        if (birthday == null) return;
-        dateOfBirthTextInputEditText.setText(AndroidUtils.getFormattedDate(birthday.getDate()));
+        if (birthday != null && birthday.getDate() != null) {
+            selectedBirthDay = birthday.getDate();
+            dateOfBirthTextInputEditText.setText(AndroidUtils.getFormattedDate(birthday.getDate()));
+        }
+        updateBirthdayClearButton();
     }
 
     private void fillWebsite() {
@@ -283,11 +309,13 @@ public class EditContactActivity extends AppBaseActivity {
     }
 
     private void addDateOfBirthFromFieldsToNewVCard(VCard newVCard) {
-        if (selectedBirthDay == null) {
-            newVCard.setBirthday(vcardBeforeEdit == null ? null : vcardBeforeEdit.getBirthday());
+        if (TextUtils.isEmpty(dateOfBirthTextInputEditText.getText())) {
+            newVCard.removeProperties(Birthday.class);
             return;
         }
-        newVCard.setBirthday(new Birthday(selectedBirthDay));
+        if (selectedBirthDay != null) {
+            newVCard.setBirthday(new Birthday(selectedBirthDay));
+        }
     }
 
     private void updateWebsiteFromFields(VCard vcard) {

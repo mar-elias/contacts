@@ -37,6 +37,7 @@ import org.marelias.contacts.interfaces.DataStoreChangeListener;
 import org.marelias.contacts.orm.Favorite;
 import org.marelias.contacts.orm.VCardData;
 import org.marelias.contacts.utils.DomainUtils;
+import org.marelias.contacts.utils.VCardUtils;
 
 public class ContactsDataStore {
     private static List<Contact> contacts = null;
@@ -47,6 +48,7 @@ public class ContactsDataStore {
     private static Function<Contact, String> pinyinName = contact -> TextUtils.isEmpty(contact.pinyinName) ? contact.name : contact.pinyinName;
     private static Function<Contact, String> defaultName = contact -> contact.name;
     private static Function<Contact, String> t9NameSupplier = defaultName; //will be dealt in init
+    private static boolean storedPhotosStripped;
 
     public static List<Contact> getAllContactsSync() {
         if(currentState == LOADED) return contacts;
@@ -158,6 +160,7 @@ public class ContactsDataStore {
 
     private static void refreshStore() {
         if (currentState == LOADED) currentState = REFRESHING;
+        stripStoredPhotosIfNeeded();
         contacts = ContactsDBHelper.getAllContactsFromDB();
         currentState = LOADED;
         ContactGroupsDataStore.initInCaseHasNot();
@@ -196,6 +199,12 @@ public class ContactsDataStore {
     public static void init(Context context) {
         updateT9Supplier(context);
         refreshStoreAsync();
+    }
+
+    private static synchronized void stripStoredPhotosIfNeeded() {
+        if (storedPhotosStripped) return;
+        VCardUtils.stripPhotosFromStoredContacts();
+        storedPhotosStripped = true;
     }
 
     public static Function<Contact, String> getT9NameSupplier() {

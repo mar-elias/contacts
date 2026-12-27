@@ -111,7 +111,7 @@ public abstract class InputFieldCollection<H extends FieldViewHolder> extends Li
 
     /**
      * Moves one field from {@code fromIndex} to {@code toIndex} (shift semantics).
-     * Prefer this over {@link #swapFieldAt} when reordering during drag: layout transitions can animate siblings.
+     * Prefer this over {@link #swapFieldAt} when reordering: layout transitions can animate siblings.
      */
     protected void moveFieldToIndex(int fromIndex, int toIndex) {
         if (fromIndex == toIndex) return;

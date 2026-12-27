@@ -66,8 +66,9 @@
     <string name="do_you_want_to_delete">Do you want to delete?</string>
     <string name="deleted">Deleted</string>
     <string name="phone_number">Phone Number</string>
-    <string name="phone_numbers_primary_order_hint">The top number is the primary one for calls and the contact list. Drag the icon on the left to reorder.</string>
-    <string name="reorder_phone_drag_handle">Drag to reorder phone numbers</string>
+    <string name="phone_numbers_primary_order_hint">The top number is the primary one for calls and the contact list. Use the arrows to reorder.</string>
+    <string name="move_phone_number_up">Move phone number up</string>
+    <string name="move_phone_number_down">Move phone number down</string>
     <string name="new_contact">New Contact</string>
     <string name="required_firstname_or_lastname">Required FirstName or LastName</string>
     <string name="required">Required</string>
@@ -155,6 +156,7 @@
     <string name="sort_by_group">Group</string>
     <string name="website">Website</string>
     <string name="date_of_birth">Date of birth</string>
+    <string name="clear_date_of_birth">Clear date of birth</string>
     <string name="invalid_url">Invalid url</string>
     <string name="cancel">Cancel</string>
     <string name="call_repeat_text">(%1$d)</string>

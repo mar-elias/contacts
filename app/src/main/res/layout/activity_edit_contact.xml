@@ -124,7 +124,10 @@
                 android:layout_alignParentStart="true"
                 android:layout_alignParentLeft="true"
                 android:hint="@string/date_of_birth"
-                android:layout_marginTop="21dp">
+                android:layout_marginTop="21dp"
+                app:endIconContentDescription="@string/clear_date_of_birth"
+                app:endIconDrawable="@drawable/ic_baseline_close_24"
+                app:endIconMode="custom">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/date_of_birth"

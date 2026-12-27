@@ -164,10 +164,15 @@ public class VCardUtils {
         for (VCardData vCardData : VCardData.listAll(VCardData.class)) {
             if (vCardData.vcardDataAsString == null) continue;
             try {
-                VCard vcard = new VCardReader(vCardData.vcardDataAsString).readNext();
+                String originalVCard = vCardData.vcardDataAsString;
+                VCard vcard = new VCardReader(originalVCard).readNext();
                 if (vcard == null || vcard.getPhotos().isEmpty()) continue;
-                vCardData.vcardDataAsString = writeVCardToString(vcard);
-                vCardData.save();
+                String strippedVCard = writeVCardToString(vcard);
+                VCardData latestVCardData = VCardData.findById(VCardData.class, vCardData.getId());
+                if (latestVCardData == null || latestVCardData.vcardDataAsString == null) continue;
+                if (!originalVCard.equals(latestVCardData.vcardDataAsString)) continue;
+                latestVCardData.vcardDataAsString = strippedVCard;
+                latestVCardData.save();
             } catch (IOException e) {
                 e.printStackTrace();
             }

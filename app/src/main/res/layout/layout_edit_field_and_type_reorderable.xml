@@ -4,18 +4,32 @@
     android:layout_height="wrap_content"
     android:orientation="horizontal">
 
-    <org.marelias.contacts.components.ImageButtonWithTint
-        android:id="@+id/reorder_drag_handle"
-        style="@style/Widget.AppCompat.ImageButton"
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_vertical"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/reorder_phone_drag_handle"
-        android:minWidth="48dp"
-        android:minHeight="48dp"
-        android:padding="12dp"
-        android:src="@drawable/ic_drag_handle_black_24dp" />
+        android:orientation="vertical">
+
+        <org.marelias.contacts.components.ImageButtonWithTint
+            android:id="@+id/reorder_move_up"
+            style="@style/Widget.AppCompat.ImageButton"
+            android:layout_width="40dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/move_phone_number_up"
+            android:padding="4dp"
+            android:src="@drawable/ic_arrow_up_black_24dp" />
+
+        <org.marelias.contacts.components.ImageButtonWithTint
+            android:id="@+id/reorder_move_down"
+            style="@style/Widget.AppCompat.ImageButton"
+            android:layout_width="40dp"
+            android:layout_height="32dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/move_phone_number_down"
+            android:padding="4dp"
+            android:src="@drawable/ic_arrow_down_black_24dp" />
+    </LinearLayout>
 
     <RelativeLayout
         android:layout_width="0dp"
