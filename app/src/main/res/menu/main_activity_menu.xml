@@ -13,12 +13,13 @@
         android:id="@+id/action_birthdays"
         android:icon="@drawable/ic_birthday_black_24dp"
         android:title="@string/birthdays"
-        app:showAsAction="never" />
+        app:showAsAction="always" />
 
     <item
         android:id="@+id/action_sort_by"
+        android:icon="@drawable/ic_sort_black_24dp"
         android:title="@string/sort_by"
-        app:showAsAction="never">
+        app:showAsAction="always">
         <menu>
             <group android:checkableBehavior="single">
                 <item
@@ -42,16 +43,4 @@
         android:icon="@drawable/ic_add_circle_outline_24dp"
         android:title="@string/add_contact"
         app:showAsAction="always" />
-
-    <item
-        android:id="@+id/action_more"
-        android:title="@string/more"
-        app:showAsAction="never">
-
-    <item
-        android:id="@+id/action_about"
-        android:title="@string/about"
-        app:showAsAction="never" />
-
-    </item>
 </menu>

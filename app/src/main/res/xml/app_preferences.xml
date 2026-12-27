@@ -146,4 +146,9 @@
             android:title="@string/call_filtering_reject_calls_title" />
     </PreferenceCategory>
 
+    <Preference
+        android:key="ABOUT"
+        android:persistent="false"
+        android:title="@string/about" />
+
 </PreferenceScreen>

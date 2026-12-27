@@ -321,9 +321,6 @@ public class MainActivity extends AppBaseActivity {
 
         if (contactsFragment != null)
             contactsFragment.configureSearchInMenu(searchView);
-        menu.findItem(R.id.action_about).setOnMenuItemClickListener(getMenuItemClickHandlerFor(() ->
-            startActivity(new Intent(MainActivity.this, AboutActivity.class))
-        ));
 
         menu.findItem(R.id.action_birthdays).setOnMenuItemClickListener(getMenuItemClickHandlerFor(this::showBirthdaysDialog));
 

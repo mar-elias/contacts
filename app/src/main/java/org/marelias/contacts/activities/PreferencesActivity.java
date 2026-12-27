@@ -83,6 +83,7 @@ public class PreferencesActivity extends AppBaseActivity {
     public static final String GENERAL_PREF_GROUP = "General";
     public static final String EXPORT_PREF_GROUP = "Export";
     public static final String CALL_FILTERING_PREF_GROUP = "CallFiltering";
+    public static final String ABOUT_PREF_KEY = "ABOUT";
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -123,6 +124,14 @@ public class PreferencesActivity extends AppBaseActivity {
 //            initFontScalePreference();
             initBackupPreferences();
             initExportPreferences();
+            initAboutPreference();
+        }
+
+        private void initAboutPreference() {
+            findPreference(ABOUT_PREF_KEY).setOnPreferenceClickListener(preference -> {
+                startActivity(new Intent(activity, AboutActivity.class));
+                return true;
+            });
         }
 
         private void initBackupPreferences() {
