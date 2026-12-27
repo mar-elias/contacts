@@ -87,7 +87,7 @@
                     <TextView
                         android:autoLink="web"
                         android:padding="3dp"
-                        android:text="https://github.com/mar-elias/marelias-contacts" />
+                        android:text="https://github.com/mar-elias/contacts" />
                 </TableRow>
 
                 <TableRow android:gravity="fill">

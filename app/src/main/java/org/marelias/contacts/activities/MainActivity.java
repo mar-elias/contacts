@@ -61,6 +61,7 @@ import org.marelias.contacts.fragments.AppBaseFragment;
 import org.marelias.contacts.fragments.ContactsFragment;
 import org.marelias.contacts.fragments.DialerFragment;
 import org.marelias.contacts.fragments.GroupsFragment;
+import org.marelias.contacts.fragments.PreferencesFragment;
 import org.marelias.contacts.interfaces.SelectableTab;
 import org.marelias.contacts.utils.AndroidUtils;
 import org.marelias.contacts.utils.DomainUtils;
@@ -77,13 +78,15 @@ public class MainActivity extends AppBaseActivity {
     public static final int CONTACTS_TAB_INDEX = 0;
     public static final int GROUPS_TAB_INDEX = 1;
     public static final int DIALER_TAB_INDEX = 2;
+    public static final int PREFERENCES_TAB_INDEX = 3;
     public static final String INTENT_EXTRA_LONG_CONTACT_ID = "contact_id";
-    private static final int PREFERENCES_ACTIVITY_RESULT = 773;
+    private static final String SELECTED_TAB_INDEX_STATE = "selectedTabIndex";
     private ViewPager viewPager;
     private SearchView searchView;
     private ContactsFragment contactsFragment;
     private GroupsFragment groupsFragment;
     private DialerFragment dialerFragment;
+    private PreferencesFragment preferencesFragment;
     private MenuItem searchItem;
     private BottomNavigationView bottomNavigationView;
     private List<SelectableTab> tabFragments;
@@ -93,10 +96,6 @@ public class MainActivity extends AppBaseActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == PREFERENCES_ACTIVITY_RESULT) {
-            recreate();
-            return;
-        }
         if (requestCode == STORAGE_LOCATION_CHOOSER_RESULT) {
             handleExportLocationChooserResult(data, this);
             return;
@@ -145,6 +144,12 @@ public class MainActivity extends AppBaseActivity {
         updateBirthdayBanner();
     }
 
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(SELECTED_TAB_INDEX_STATE, selectedTabIndex);
+    }
+
     private void gotoDefaultTab() {
         // post delayed as view pager is prioritising the fragment launched first as fragment 0 in the list
         // affecting the fragments order etc resulting in cast exception when recreating activity while reusing fragments
@@ -173,7 +178,9 @@ public class MainActivity extends AppBaseActivity {
             //setupBottomMenu();
             if (shouldKeyboardResizeViews(this))
                 getWindow().setSoftInputMode(SOFT_INPUT_ADJUST_RESIZE);
-            if (handleIntent(getIntent())) ;
+            if (savedInstanceState != null) {
+                showTab(savedInstanceState.getInt(SELECTED_TAB_INDEX_STATE, CONTACTS_TAB_INDEX));
+            } else if (handleIntent(getIntent())) ;
             else gotoDefaultTab();
             setupBirthdayBannerListener();
             updateBirthdayBanner();
@@ -302,7 +309,7 @@ public class MainActivity extends AppBaseActivity {
 
     @Override
     public boolean onCreateOptionsMenu(final Menu menu) {
-        if (selectedTabIndex == GROUPS_TAB_INDEX) {
+        if (selectedTabIndex == GROUPS_TAB_INDEX || selectedTabIndex == PREFERENCES_TAB_INDEX) {
             return super.onCreateOptionsMenu(menu);
         }
         getMenuInflater().inflate(R.menu.main_activity_menu, menu);
@@ -429,7 +436,9 @@ public class MainActivity extends AppBaseActivity {
     }
 
     private AppBaseFragment getCurrentFragment() {
-        return (AppBaseFragment) ((FragmentPagerAdapter) viewPager.getAdapter()).getItem(viewPager.getCurrentItem());
+        Fragment currentFragment = ((FragmentPagerAdapter) viewPager.getAdapter()).getItem(viewPager.getCurrentItem());
+        if (currentFragment instanceof AppBaseFragment) return (AppBaseFragment) currentFragment;
+        return null;
     }
 
     private void setupTabs() {
@@ -439,18 +448,20 @@ public class MainActivity extends AppBaseActivity {
             contactsFragment = existingFragmentOrNew(fragmentsList, ContactsFragment.class, new ContactsFragment());
             groupsFragment = existingFragmentOrNew(fragmentsList, GroupsFragment.class, new GroupsFragment());
             dialerFragment = existingFragmentOrNew(fragmentsList, DialerFragment.class, new DialerFragment());
+            preferencesFragment = existingFragmentOrNew(fragmentsList, PreferencesFragment.class, new PreferencesFragment());
         } else {
             contactsFragment = new ContactsFragment();
             groupsFragment = new GroupsFragment();
             dialerFragment = new DialerFragment();
+            preferencesFragment = new PreferencesFragment();
         }
 
-        tabFragments = new ArrayList<>(Arrays.asList(contactsFragment, groupsFragment, dialerFragment));
+        tabFragments = new ArrayList<>(Arrays.asList(contactsFragment, groupsFragment, dialerFragment, preferencesFragment));
 
         FragmentPagerAdapter fragmentPagerAdapter = new FragmentPagerAdapter(getSupportFragmentManager()) {
             @Override
             public int getCount() {
-                return 3;
+                return 4;
             }
 
             @Override
@@ -483,8 +494,10 @@ public class MainActivity extends AppBaseActivity {
                 return true;
             }
             if (itemId == R.id.navigation_preferences) {
-                startActivityForResult(new Intent(MainActivity.this, PreferencesActivity.class), PREFERENCES_ACTIVITY_RESULT);
-                return false;
+                if (viewPager.getCurrentItem() != PREFERENCES_TAB_INDEX) {
+                    showTab(PREFERENCES_TAB_INDEX);
+                }
+                return true;
             }
             return false;
         });
@@ -534,6 +547,7 @@ public class MainActivity extends AppBaseActivity {
         int itemId = R.id.navigation_contacts;
         if (position == GROUPS_TAB_INDEX) itemId = R.id.navigation_groups;
         else if (position == DIALER_TAB_INDEX) itemId = R.id.navigation_dialer;
+        else if (position == PREFERENCES_TAB_INDEX) itemId = R.id.navigation_preferences;
         if (bottomNavigationView.getSelectedItemId() != itemId) {
             bottomNavigationView.setSelectedItemId(itemId);
         }
