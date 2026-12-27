@@ -3,6 +3,7 @@ package org.marelias.contacts.activities;
 import static android.Manifest.permission.WRITE_EXTERNAL_STORAGE;
 //import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
+import static android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
 import static android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
 import static android.widget.Toast.LENGTH_SHORT;
 import static android.widget.Toast.makeText;
@@ -565,9 +566,19 @@ public class MainActivity extends AppBaseActivity {
             tabFragments.get(selectedTabIndex).onUnSelect();
         }
         selectedTabIndex = position;
+        updateSoftInputModeForTab(position);
+        if (bottomNavigationView != null) bottomNavigationView.setVisibility(VISIBLE);
         tabFragments.get(position).onSelect();
         updateBottomBarSelection(position);
         invalidateOptionsMenu();
+    }
+
+    private void updateSoftInputModeForTab(int position) {
+        if (position == DIALER_TAB_INDEX || shouldKeyboardResizeViews(this)) {
+            getWindow().setSoftInputMode(SOFT_INPUT_ADJUST_RESIZE);
+            return;
+        }
+        getWindow().setSoftInputMode(SOFT_INPUT_ADJUST_NOTHING);
     }
 
     private void updateBottomBarSelection(int position) {
