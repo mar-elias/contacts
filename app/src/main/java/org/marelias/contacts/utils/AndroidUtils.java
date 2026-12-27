@@ -47,7 +47,6 @@ import android.os.Looper;
 import android.provider.ContactsContract;
 import android.provider.Settings;
 import android.telephony.TelephonyManager;
-import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.MenuItem.OnMenuItemClickListener;
 import android.view.View;
@@ -75,7 +74,6 @@ import java.io.IOException;
 import java.io.Writer;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -269,17 +267,8 @@ public class AndroidUtils {
         startActivity(getIntentToMessage(number), context);
     }
 
-    public static void message(Collection<String> numbers, Context context) {
-        startActivity(getIntentToMessage(numbers), context);
-    }
-
     public static Intent getIntentToMessage(String number) {
         return new Intent(ACTION_VIEW, Uri.parse("sms:" + number)).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-    }
-
-    public static Intent getIntentToMessage(Collection<String> numbers) {
-        String numbersSeperatedBySemiColon = Common.join(Common.reject(numbers, TextUtils::isEmpty), ";");
-        return new Intent(ACTION_VIEW, Uri.parse("sms:" + numbersSeperatedBySemiColon)).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
     public static Intent getIntentToShowContactDetails(long contactId, Context context) {

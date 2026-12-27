@@ -8,7 +8,6 @@ import static org.marelias.contacts.activities.ContactGroupEditActivity.GROUP_NA
 import static org.marelias.contacts.data.datastore.ContactGroupsDataStore.PROCESS_INTENSIVE_delete;
 import static org.marelias.contacts.utils.AndroidUtils.blockUIUntil;
 import static org.marelias.contacts.utils.AndroidUtils.getMenuItemClickHandlerFor;
-import static org.marelias.contacts.utils.AndroidUtils.message;
 import static org.marelias.contacts.utils.AndroidUtils.setColorFilterUsingColor;
 import static org.marelias.contacts.utils.AndroidUtils.wrapInConfirmation;
 import static org.marelias.contacts.utils.DomainUtils.sortContactsBasedOnName;
@@ -198,14 +197,6 @@ public class GroupsFragment extends AppBaseFragment implements SelectableTab {
                         new Intent(requireContext(), ContactGroupEditActivity.class)
                             .putExtra(GROUP_NAME_INTENT_EXTRA, selectedGroup == null ? "" : selectedGroup.getName())
                     );
-                    return true;
-                });
-            menu.add(R.string.messageall)
-                .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_NEVER)
-                .setIcon(R.drawable.ic_chat_black_24dp)
-                .setOnMenuItemClickListener(item -> {
-                    ContactGroup selectedGroup = (ContactGroup) groupNameSpinner.getSelectedItem();
-                    message(Common.map(selectedGroup.contacts, contact -> contact.primaryPhoneNumber.phoneNumber), requireContext());
                     return true;
                 });
             menu.add(R.string.deletegroup)
