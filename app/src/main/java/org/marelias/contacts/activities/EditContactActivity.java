@@ -15,7 +15,6 @@ import static org.marelias.contacts.utils.VCardUtils.getVCardFromString;
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
 import com.google.android.material.textfield.TextInputEditText;
 
 import androidx.appcompat.widget.AppCompatCheckBox;
@@ -34,14 +33,13 @@ import com.github.underscore.U;
 import com.thomashaertel.widget.MultiSpinner;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
 import ezvcard.VCard;
-import ezvcard.io.text.VCardReader;
 import ezvcard.property.Birthday;
+import ezvcard.property.Categories;
 import ezvcard.property.Email;
 import ezvcard.property.Note;
 import ezvcard.property.StructuredName;
@@ -168,6 +166,7 @@ public class EditContactActivity extends AppBaseActivity {
     }
 
     private void fillGroups() {
+        ContactGroupsDataStore.ensureComputed();
         ArrayAdapter<String> groupsAdapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item);
         groupsSpinner.setAdapter(groupsAdapter, false, selected -> {
         });
@@ -211,14 +210,11 @@ public class EditContactActivity extends AppBaseActivity {
     }
 
     private void fillTelephoneNumbers() {
-        List<Telephone> telephoneNumbers = new ArrayList<>(vcardBeforeEdit.getTelephoneNumbers());
+        List<Telephone> telephoneNumbers = vcardBeforeEdit.getTelephoneNumbers();
         String newPhoneNumberToBeAdded = getIntent().getStringExtra(INTENT_EXTRA_STRING_PHONE_NUMBER);
         if (U.isEmpty(telephoneNumbers)) {
             phoneNumbersInputCollection.addOneMoreView(newPhoneNumberToBeAdded, defaultPhoneNumberTypeTranslatedText);
             return;
-        }
-        if (contact != null && contact.primaryPhoneNumber != null && !TextUtils.isEmpty(contact.primaryPhoneNumber.phoneNumber)) {
-            telephoneNumbers = VCardUtils.orderTelephonesWithPrimaryFirst(telephoneNumbers, contact.primaryPhoneNumber.phoneNumber);
         }
         U.forEach(telephoneNumbers, telephoneNumber -> phoneNumbersInputCollection.addOneMoreView(getMobileNumber(telephoneNumber), DomainUtils.getMobileNumberTypeTranslatedText(telephoneNumber.getTypes(), EditContactActivity.this)));
         if (newPhoneNumberToBeAdded != null)
@@ -238,6 +234,7 @@ public class EditContactActivity extends AppBaseActivity {
         String lastName = String.valueOf(editText_lastName.getText());
         if (warnIfMandatoryFieldsAreNotFilled(firstName, lastName)) return;
 
+        ContactGroupsDataStore.ensureComputed();
         VCard vcardAfterEdit = createVCardFromInputFields(firstName, lastName);
         boolean markAsTemporary = temporaryContactCheckbox.isChecked();
         if (addingNewContact) {
@@ -263,20 +260,44 @@ public class EditContactActivity extends AppBaseActivity {
     }
 
     private VCard createVCardFromInputFields(String firstName, String lastName) {
-        VCard newVCard = new VCard();
+        VCard vcard = copyExistingVCard();
+        updateNameOnVCard(vcard, firstName, lastName);
+        replaceTelephoneNumbersFromFields(vcard);
+        replaceEmailsFromFields(vcard);
+        updateNotesFromFields(vcard);
+        updateWebsiteFromFields(vcard);
+        addDateOfBirthFromFieldsToNewVCard(vcard);
+        addGroupsToNewVCard(vcard);
+        return vcard;
+    }
 
-        newVCard.setStructuredName(getStructuredName(firstName, lastName));
-        addTelephoneNumbersFromFieldsToNewVCard(newVCard);
-        addEmailsFromFieldsToNewVCard(newVCard);
-        addNotesFromFieldsToNewVCard(newVCard);
-        addWebsiteFromFieldsToNewVCard(newVCard);
-        addDateOfBirthFromFieldsToNewVCard(newVCard);
-        addGroupsToNewVCard(newVCard);
-        return newVCard;
+    private VCard copyExistingVCard() {
+        if (vcardBeforeEdit == null) return new VCard();
+        try {
+            return getVCardFromString(VCardUtils.writeVCardToString(vcardBeforeEdit));
+        } catch (IOException e) {
+            e.printStackTrace();
+            return new VCard();
+        }
+    }
+
+    private void updateNameOnVCard(VCard vcard, String firstName, String lastName) {
+        StructuredName structuredName = vcard.getStructuredName();
+        if (structuredName == null) structuredName = new StructuredName();
+        structuredName.setGiven(firstName);
+        structuredName.setFamily(lastName);
+        vcard.setStructuredName(structuredName);
+        vcard.setFormattedName((firstName + " " + lastName).trim());
     }
 
     private void addGroupsToNewVCard(VCard newVCard) {
-        List<String> newGroupNames = SpinnerUtil.getSelectedItems(groupsSpinner, getAllGroupNames());
+        List<String> allGroups = getAllGroupNames();
+        boolean[] selectionMatrix = groupsSpinner.getSelected();
+        if (allGroups.isEmpty() || selectionMatrix == null || selectionMatrix.length != allGroups.size()) {
+            return;
+        }
+        List<String> newGroupNames = U.filterIndexed(allGroups, (index, item) -> selectionMatrix[index]);
+        newVCard.removeProperties(Categories.class);
         if (newGroupNames.isEmpty()) return;
         VCardUtils.setCategories(newGroupNames, newVCard);
     }
@@ -289,42 +310,46 @@ public class EditContactActivity extends AppBaseActivity {
         newVCard.setBirthday(new Birthday(selectedBirthDay));
     }
 
-    private void addWebsiteFromFieldsToNewVCard(VCard newVCard) {
+    private void updateWebsiteFromFields(VCard vcard) {
         String website = websiteTextInputEditText.getText().toString();
-        if (TextUtils.isEmpty(website)) return;
-        newVCard.addUrl(new Url(website));
+        List<Url> urls = vcard.getUrls();
+        if (TextUtils.isEmpty(website)) {
+            if (!urls.isEmpty()) vcard.removeProperty(urls.get(0));
+            return;
+        }
+        if (urls.isEmpty()) vcard.addUrl(new Url(website));
+        else urls.get(0).setValue(website);
     }
 
-    private void addNotesFromFieldsToNewVCard(VCard newVCard) {
+    private void updateNotesFromFields(VCard vcard) {
         String notes = notesTextInputEditText.getText().toString();
-        if (TextUtils.isEmpty(notes)) return;
-        newVCard.addNote(notes);
+        List<Note> existingNotes = vcard.getNotes();
+        if (TextUtils.isEmpty(notes)) {
+            if (!existingNotes.isEmpty()) vcard.removeProperty(existingNotes.get(0));
+            return;
+        }
+        if (existingNotes.isEmpty()) vcard.addNote(notes);
+        else existingNotes.get(0).setValue(notes);
     }
 
-    private void addEmailsFromFieldsToNewVCard(VCard newVCard) {
+    private void replaceEmailsFromFields(VCard vcard) {
+        vcard.removeProperties(Email.class);
         if (emailsInputCollection.isEmpty()) return;
         U.chain(emailsInputCollection.getValuesAndTypes())
             .map(this::createEmail)
-            .forEach(newVCard::addEmail);
+            .forEach(vcard::addEmail);
     }
 
-    private void addTelephoneNumbersFromFieldsToNewVCard(VCard newVCard) {
+    private void replaceTelephoneNumbersFromFields(VCard vcard) {
+        vcard.removeProperties(Telephone.class);
         if (phoneNumbersInputCollection.isEmpty()) return;
         List<Pair<String, String>> pairs = phoneNumbersInputCollection.getValuesAndTypes();
         if (pairs == null || pairs.isEmpty()) return;
         for (int i = 0; i < pairs.size(); i++) {
             Telephone telephone = createTelephone(pairs.get(i));
             if (i == 0) telephone.setPref(VCardUtils.PRIMARY_PHONE_NUMBER_PREF);
-            newVCard.addTelephoneNumber(telephone);
+            vcard.addTelephoneNumber(telephone);
         }
-    }
-
-    @NonNull
-    private StructuredName getStructuredName(String firstName, String lastName) {
-        StructuredName structuredName = new StructuredName();
-        structuredName.setGiven(firstName);
-        structuredName.setFamily(lastName);
-        return structuredName;
     }
 
     private Email createEmail(Pair<String, String> emailAndTypePair) {

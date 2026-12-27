@@ -19,6 +19,7 @@ public class ContactGroup {
     }
 
     public ContactGroup addContact(Contact contact) {
+        contacts.remove(contact);
         contacts.add(contact);
         return this;
     }

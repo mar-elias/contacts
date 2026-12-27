@@ -13,7 +13,6 @@ import static org.marelias.contacts.utils.VCardUtils.getCategories;
 import static org.marelias.contacts.utils.VCardUtils.getMobileNumber;
 import static org.marelias.contacts.utils.VCardUtils.getNameFromVCard;
 import static org.marelias.contacts.utils.VCardUtils.isFavorite;
-import static org.marelias.contacts.utils.VCardUtils.isPrimaryPhoneNumber;
 import static org.marelias.contacts.utils.VCardUtils.markPrimaryPhoneNumberInVCard;
 
 import android.content.Context;
@@ -87,11 +86,12 @@ public class ContactsDBHelper {
 
     static void replacePhoneNumbersInDB(Contact dbContact, VCard vcard, String primaryPhoneNumber) {
         List<PhoneNumber> dbPhoneNumbers = dbContact.getAllPhoneNumbers();
-        U.forEach(vcard.getTelephoneNumbers(),
-            telephone -> {
-                String phoneNumberText = VCardUtils.getMobileNumber(telephone);
-                new PhoneNumber(phoneNumberText, dbContact, primaryPhoneNumber.equals(phoneNumberText)).save();
-            });
+        boolean firstNumber = true;
+        for (Telephone telephone : vcard.getTelephoneNumbers()) {
+            String phoneNumberText = VCardUtils.getMobileNumber(telephone);
+            new PhoneNumber(phoneNumberText, dbContact, firstNumber).save();
+            firstNumber = false;
+        }
         PhoneNumber.deleteInTx(dbPhoneNumbers);
     }
 
@@ -117,9 +117,8 @@ public class ContactsDBHelper {
                 tempContact = createNewDomainContact(dbPhoneNumber.contact, Collections.singletonList(dbPhoneNumber));
                 contactsMap.put(tempContact.id, tempContact);
             } else {
-                tempContact.phoneNumbers = U.concat(tempContact.phoneNumbers, Collections.singletonList(dbPhoneNumber));
-                if (dbPhoneNumber.isPrimaryNumber)
-                    tempContact.primaryPhoneNumber = dbPhoneNumber;
+                List<PhoneNumber> combinedPhoneNumbers = U.concat(tempContact.phoneNumbers, Collections.singletonList(dbPhoneNumber));
+                contactsMap.put(tempContact.id, createNewDomainContact(dbPhoneNumber.contact, combinedPhoneNumbers));
             }
 
         }
@@ -214,6 +213,7 @@ public class ContactsDBHelper {
     }
 
     private static void createMobileNumbersAndSaveInDB(VCard vcard, Contact contact) {
+        boolean firstNumber = true;
         for (Telephone telephoneNumber : vcard.getTelephoneNumbers()) {
             try {//try block here to check if telephoneNumber.getUri is null. Do not want to check a lot of null combos. so try catch would help
                 if (isEmpty(telephoneNumber.getText()) && isEmpty(telephoneNumber.getUri().getNumber()))
@@ -221,7 +221,8 @@ public class ContactsDBHelper {
             } catch (Exception e) {
                 continue;
             }
-            new PhoneNumber(getMobileNumber(telephoneNumber), contact, isPrimaryPhoneNumber(telephoneNumber)).save();
+            new PhoneNumber(getMobileNumber(telephoneNumber), contact, firstNumber).save();
+            firstNumber = false;
         }
     }
 

@@ -22,7 +22,6 @@ import static org.marelias.contacts.utils.VCardUtils.getVCardFromString;
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.core.util.Pair;
-import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.appcompat.widget.AppCompatTextView;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -64,12 +63,6 @@ public class ContactDetailsActivity extends AppBaseActivity {
     private LinearLayout addressLinearLayout;
 
     private View.OnClickListener callContact = v -> AndroidUtils.call(getSelectedMobileNumber(v), ContactDetailsActivity.this);
-
-    private View.OnClickListener togglePrimaryNumber = v -> {
-        ContactsDataStore.togglePrimaryNumber(getSelectedMobileNumber((View) v.getParent()), contactId, this);
-        contact = ContactsDataStore.getContactWithId(contactId);
-        fillPhoneNumbers();
-    };
 
     private View.OnClickListener messageContact = v -> AndroidUtils.message(getSelectedMobileNumber((View) v.getParent()), ContactDetailsActivity.this);
 
@@ -232,9 +225,6 @@ public class ContactDetailsActivity extends AppBaseActivity {
             View inflatedView = layoutInflater.inflate(R.layout.contact_details_row, phoneNumbersLinearLayout, false);
             String telephoneText = getMobileNumber(telephone);
             ((TextView) inflatedView.findViewById(R.id.textview_phone_number)).setText(telephoneText);
-            AppCompatImageButton primaryNumberToggleButton = inflatedView.findViewById(R.id.button_primary_number);
-            primaryNumberToggleButton.setImageResource(telephoneText.equals(contact.primaryPhoneNumber.phoneNumber) ? R.drawable.ic_star_filled_24dp : R.drawable.ic_star_empty_24dp);
-            primaryNumberToggleButton.setOnClickListener(togglePrimaryNumber);
             inflatedView.findViewById(R.id.button_message).setOnClickListener(messageContact);
             View socialAppIcon = inflatedView.findViewById(R.id.button_social);
             if (shouldShowSocialAppIcon) {

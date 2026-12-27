@@ -37,7 +37,7 @@ public class Contact extends SugarRecord implements Serializable {
     }
 
     public List<PhoneNumber> getAllPhoneNumbers() {
-        return PhoneNumber.find(PhoneNumber.class, "contact = ?", "" + this.getId());
+        return PhoneNumber.find(PhoneNumber.class, "contact = ?", new String[]{"" + this.getId()}, null, "id ASC", null);
     }
 
 }

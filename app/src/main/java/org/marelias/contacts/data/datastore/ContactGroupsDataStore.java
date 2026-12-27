@@ -32,9 +32,10 @@ public class ContactGroupsDataStore {
 
     private static Map<String, ContactGroup> groupsMap = new HashMap<>();
     private static boolean init = false;
+    private static boolean computed = false;
 
-    public static void COMPUTE_INTENSIVE_computeGroups() {
-        List<Contact> allContacts = ContactsDataStore.getAllContacts();
+    public static synchronized void COMPUTE_INTENSIVE_computeGroups() {
+        List<Contact> allContacts = getAllContactsSync();
         groupsMap = new HashMap<>();
         for (Contact contact : allContacts) {
             U.chain(contact.getGroupNames())
@@ -42,6 +43,13 @@ public class ContactGroupsDataStore {
                 .map(group -> group.addContact(contact))
                 .forEach(group -> groupsMap.put(group.getName(), group));
         }
+        computed = true;
+        init = true;
+    }
+
+    public static synchronized void ensureComputed() {
+        if (computed) return;
+        COMPUTE_INTENSIVE_computeGroups();
     }
 
     public static List<ContactGroup> getGroupsOf(Contact contact) {
@@ -59,6 +67,7 @@ public class ContactGroupsDataStore {
 
     public static void invalidateGroups() {
         init = false;
+        computed = false;
         groupsMap = new HashMap<>(0);
     }
 
@@ -170,8 +179,10 @@ public class ContactGroupsDataStore {
     public static void handleContactUpdate(Contact contact) {
         List<String> newGroupAssociations = contact.getGroupNames();
         U.forEach(groupsMap.values(), group -> {
-            if (newGroupAssociations.contains(group.getName())) group.addContact(contact);
-            else group.removeContact(contact);
+            if (newGroupAssociations.contains(group.getName())) {
+                group.removeContact(contact);
+                group.addContact(contact);
+            } else group.removeContact(contact);
         });
     }
 

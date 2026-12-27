@@ -1,6 +1,7 @@
 package org.marelias.contacts.activities;
 
 import static org.marelias.contacts.data.datastore.ContactsDataStore.getAllContacts;
+import static org.marelias.contacts.data.datastore.ContactsDataStore.getAllContactsSync;
 import static org.marelias.contacts.data.datastore.ContactsDataStore.removeDataChangeListener;
 import static org.marelias.contacts.utils.DomainUtils.sortContactsBasedOnName;
 import static org.marelias.contacts.utils.PrimitiveDataTypeUtils.toPrimitiveLongs;
@@ -91,7 +92,7 @@ public abstract class ContactChooserActivityBase extends AppBaseActivity {
             contactsListView.setChoiceMode(AbsListView.CHOICE_MODE_MULTIPLE);
         else
             contactsListView.setOnItemClickListener((parent, view, position, id) -> onContactSelect(adapter.getItem(position)));
-        contacts = sortContactsBasedOnName(getAllContacts(), this);
+        contacts = sortContactsBasedOnName(getAllContactsSync(), this);
         adapter = new ArrayAdapter<Contact>(this, shouldEnableMultiSelect() ?
             R.layout.layout_simple_multi_select_contact : R.layout.layout_simple_contact_select
             , R.id.contact_name, new ArrayList<>(contacts)) {
@@ -184,10 +185,15 @@ public abstract class ContactChooserActivityBase extends AppBaseActivity {
                     adapter.addAll(contacts);
                     ((ContactsListFilter) (adapter.getFilter())).mapAsync(contacts);
                     setFilterInCaseExisting();
+                    onContactsListReady();
                 });
             }
         };
         ContactsDataStore.addDataChangeListener(contactsDataChangeListener);
+        onContactsListReady();
+    }
+
+    protected void onContactsListReady() {
     }
 
     private void setFilterInCaseExisting() {

@@ -11,6 +11,7 @@ import android.text.TextUtils;
 import com.github.underscore.U;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -96,20 +97,27 @@ public class Contact implements Serializable {
     }
 
     public static Contact createNewDomainContact(org.marelias.contacts.orm.Contact contact, List<PhoneNumber> dbPhoneNumbers) {
-        List<PhoneNumber> safePhoneNumbersList = dbPhoneNumbers == null ? Collections.emptyList() : dbPhoneNumbers;
+        List<PhoneNumber> safePhoneNumbersList = orderedPhoneNumbers(dbPhoneNumbers);
         return new org.marelias.contacts.domain.Contact(contact.getId(), contact.firstName,
             contact.lastName, safePhoneNumbersList, contact.lastAccessed,
             getPrimaryPhoneNumber(safePhoneNumbersList), contact.pinyinName)
             .setGroups(contact.groups);
     }
 
+    private static List<PhoneNumber> orderedPhoneNumbers(List<PhoneNumber> dbPhoneNumbers) {
+        if (dbPhoneNumbers == null || dbPhoneNumbers.isEmpty()) return Collections.emptyList();
+        List<PhoneNumber> ordered = new ArrayList<>(dbPhoneNumbers);
+        Collections.sort(ordered, (first, second) -> {
+            long firstId = first.getId() == null ? Long.MAX_VALUE : first.getId();
+            long secondId = second.getId() == null ? Long.MAX_VALUE : second.getId();
+            return Long.compare(firstId, secondId);
+        });
+        return ordered;
+    }
+
     private static PhoneNumber getPrimaryPhoneNumber(List<PhoneNumber> dbPhoneNumbers) {
         if (dbPhoneNumbers.isEmpty()) return createDummyPhoneNumber("");
-        PhoneNumber primaryPhoneNumber = U.chain(dbPhoneNumbers)
-            .filter(arg -> arg.isPrimaryNumber)
-            .firstOrNull()
-            .item();
-        return primaryPhoneNumber == null ? dbPhoneNumbers.get(0) : primaryPhoneNumber;
+        return dbPhoneNumbers.get(0);
     }
 
     public static Contact createDummyContact(long id) {

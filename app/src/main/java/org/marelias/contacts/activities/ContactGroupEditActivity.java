@@ -7,7 +7,6 @@ import static android.widget.Toast.LENGTH_SHORT;
 import static org.marelias.contacts.data.datastore.ContactGroupsDataStore.createNewGroup;
 import static org.marelias.contacts.data.datastore.ContactGroupsDataStore.updateGroup;
 import static org.marelias.contacts.utils.AndroidUtils.getMenuItemClickHandlerFor;
-import static org.marelias.contacts.utils.AndroidUtils.runOnMainDelayed;
 import static org.marelias.contacts.utils.Common.getEmptyStringIfNull;
 
 import android.os.Bundle;
@@ -31,22 +30,31 @@ public class ContactGroupEditActivity extends ContactChooserActivityBase {
     public static final String GROUP_NAME_INTENT_EXTRA = "group_name";
     private TextInputEditText groupNameEditText;
     private String groupNameFromPrevScreen;
+    private boolean membersPreselected;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
         groupNameFromPrevScreen = getEmptyStringIfNull(getIntent().getStringExtra(GROUP_NAME_INTENT_EXTRA));
+        super.onCreate(savedInstanceState);
         LinearLayout aboveContactsListLinearLayout = findViewById(R.id.above_contacts_list);
         aboveContactsListLinearLayout.addView(getEditTextForGroupName());
         if (isEmpty(groupNameFromPrevScreen)) return;
         setTitle(groupNameFromPrevScreen);
-        runOnMainDelayed(this::preselectContactsFromGroup, 300);
+        preselectContactsFromGroup();
+    }
+
+    @Override
+    protected void onContactsListReady() {
+        preselectContactsFromGroup();
     }
 
     private void preselectContactsFromGroup() {
+        if (membersPreselected || isEmpty(groupNameFromPrevScreen)) return;
+        ContactGroupsDataStore.ensureComputed();
         ContactGroup group = ContactGroupsDataStore.getGroup(groupNameFromPrevScreen);
         if (group == null) return;
         setSelectedContacts(group.contacts);
+        membersPreselected = true;
     }
 
     private View getEditTextForGroupName() {
@@ -79,6 +87,11 @@ public class ContactGroupEditActivity extends ContactChooserActivityBase {
             return;
         }
         List<Contact> selectedContacts = getSelectedContacts();
+        ContactGroupsDataStore.ensureComputed();
+        if (!isEmpty(groupNameFromPrevScreen) && !membersPreselected) {
+            preselectContactsFromGroup();
+            if (!membersPreselected) return;
+        }
         ContactGroup group = ContactGroupsDataStore.getGroup(groupNameFromPrevScreen);
         if (group == null) createNewGroup(selectedContacts, groupName);
         else updateGroup(selectedContacts, groupName, group);
