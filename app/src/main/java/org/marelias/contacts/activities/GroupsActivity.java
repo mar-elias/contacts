@@ -12,7 +12,6 @@ import static org.marelias.contacts.utils.AndroidUtils.getMenuItemClickHandlerFo
 import static org.marelias.contacts.utils.AndroidUtils.wrapInConfirmation;
 import static org.marelias.contacts.utils.DomainUtils.sortContactsBasedOnName;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.getLastVisistedGroup;
-import static org.marelias.contacts.utils.SharedPreferencesUtils.isT9SearchEnabled;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.setLastVisistedGroup;
 
 import android.content.Intent;
@@ -220,7 +219,7 @@ public class GroupsActivity extends AppBaseActivity {
 
     private void bindSearchViewToContacts(SearchView searchView) {
         if (contactsListView == null) return;
-        searchView.setInputType(isT9SearchEnabled(this) ? InputType.TYPE_CLASS_PHONE : InputType.TYPE_CLASS_TEXT);
+        searchView.setInputType(InputType.TYPE_CLASS_TEXT);
         searchView.setOnCloseListener(() -> {
             contactsListView.clearTextFilter();
             return false;

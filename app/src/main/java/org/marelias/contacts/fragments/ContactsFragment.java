@@ -1,7 +1,5 @@
 package org.marelias.contacts.fragments;
 
-import static org.marelias.contacts.utils.SharedPreferencesUtils.isT9SearchEnabled;
-
 import android.os.Bundle;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.SearchView;
@@ -61,7 +59,7 @@ public class ContactsFragment extends AppBaseFragment implements SelectableTab {
             return false;
         });
 
-        searchView.setInputType(isT9SearchEnabled(getContext()) ? InputType.TYPE_CLASS_PHONE : InputType.TYPE_CLASS_TEXT);
+        searchView.setInputType(InputType.TYPE_CLASS_TEXT);
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {

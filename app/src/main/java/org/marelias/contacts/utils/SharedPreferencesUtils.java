@@ -159,7 +159,7 @@ public class SharedPreferencesUtils {
     }
 
     public static boolean isT9SearchEnabled(Context context) {
-        return getBoolean(T9_SEARCH_ENABLED_SHARED_PREF_KEY, true, context);
+        return getBoolean(T9_SEARCH_ENABLED_SHARED_PREF_KEY, false, context);
     }
 
     public static boolean isT9PinyinEnabled(Context context) {

@@ -200,7 +200,7 @@ public class GroupsFragment extends AppBaseFragment implements SelectableTab {
                     return true;
                 });
             menu.add(R.string.deletegroup)
-                .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_NEVER)
+                .setShowAsActionFlags(MenuItem.SHOW_AS_ACTION_ALWAYS)
                 .setIcon(R.drawable.delete)
                 .setOnMenuItemClickListener(getMenuItemClickHandlerFor(this::confirmAndDeleteGroup));
         }
