@@ -65,6 +65,7 @@ import org.marelias.contacts.actions.ExportMenuItemClickHandler;
 import org.marelias.contacts.fragments.AppBaseFragment;
 import org.marelias.contacts.fragments.ContactsFragment;
 import org.marelias.contacts.fragments.DialerFragment;
+import org.marelias.contacts.fragments.GroupsFragment;
 import org.marelias.contacts.interfaces.SelectableTab;
 import org.marelias.contacts.utils.AndroidUtils;
 import org.marelias.contacts.utils.DomainUtils;
@@ -79,13 +80,15 @@ import androidx.appcompat.widget.AppCompatTextView;
 
 public class MainActivity extends AppBaseActivity {
     public static final int CONTACTS_TAB_INDEX = 0;
-    public static final int DIALER_TAB_INDEX = 1;
+    public static final int GROUPS_TAB_INDEX = 1;
+    public static final int DIALER_TAB_INDEX = 2;
     public static final String INTENT_EXTRA_LONG_CONTACT_ID = "contact_id";
     private static final int PREFERENCES_ACTIVITY_RESULT = 773;
     private static final int IMPORT_FILE_CHOOSER_RESULT = 467;
     private ViewPager viewPager;
     private SearchView searchView;
     private ContactsFragment contactsFragment;
+    private GroupsFragment groupsFragment;
     private DialerFragment dialerFragment;
     private MenuItem searchItem;
     private BottomNavigationView bottomNavigationView;
@@ -152,7 +155,6 @@ public class MainActivity extends AppBaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        gotoDefaultTab();
         updateBirthdayBanner();
     }
 
@@ -313,6 +315,9 @@ public class MainActivity extends AppBaseActivity {
 
     @Override
     public boolean onCreateOptionsMenu(final Menu menu) {
+        if (selectedTabIndex == GROUPS_TAB_INDEX) {
+            return super.onCreateOptionsMenu(menu);
+        }
         getMenuInflater().inflate(R.menu.main_activity_menu, menu);
         setMenuItemsListeners(menu);
         return super.onCreateOptionsMenu(menu);
@@ -405,7 +410,7 @@ public class MainActivity extends AppBaseActivity {
     }
 
     private void launchGroupsActivity() {
-        startActivity(new Intent(MainActivity.this, GroupsActivity.class));
+        if (viewPager != null) viewPager.setCurrentItem(GROUPS_TAB_INDEX);
     }
 
     private void showBirthdaysDialog() {
@@ -497,18 +502,20 @@ public class MainActivity extends AppBaseActivity {
         List<Fragment> fragmentsList = getSupportFragmentManager().getFragments();
         if (!fragmentsList.isEmpty()) {
             contactsFragment = U.find(fragmentsList, frag -> frag instanceof ContactsFragment).map(f -> (ContactsFragment)f ).or(new ContactsFragment());
+            groupsFragment = U.find(fragmentsList, frag -> frag instanceof GroupsFragment).map(f -> (GroupsFragment)f ).or(new GroupsFragment());
             dialerFragment = U.find(fragmentsList, frag -> frag instanceof DialerFragment).map(f -> (DialerFragment)f ).or(new DialerFragment());
         } else {
             contactsFragment = new ContactsFragment();
+            groupsFragment = new GroupsFragment();
             dialerFragment = new DialerFragment();
         }
 
-        tabFragments = new ArrayList<>(Arrays.asList(contactsFragment, dialerFragment));
+        tabFragments = new ArrayList<>(Arrays.asList(contactsFragment, groupsFragment, dialerFragment));
 
         FragmentPagerAdapter fragmentPagerAdapter = new FragmentPagerAdapter(getSupportFragmentManager()) {
             @Override
             public int getCount() {
-                return 2;
+                return 3;
             }
 
             @Override
@@ -517,7 +524,7 @@ public class MainActivity extends AppBaseActivity {
             }
         };
         viewPager.setAdapter(fragmentPagerAdapter);
-        viewPager.setOffscreenPageLimit(2);
+        viewPager.setOffscreenPageLimit(3);
 
         bottomNavigationView = findViewById(R.id.bottom_button_bar);
         bottomNavigationView.setOnItemSelectedListener(item -> {
@@ -529,8 +536,10 @@ public class MainActivity extends AppBaseActivity {
                 return true;
             }
             if (itemId == R.id.navigation_groups) {
-                launchGroupsActivity();
-                return false;
+                if (viewPager.getCurrentItem() != GROUPS_TAB_INDEX) {
+                    viewPager.setCurrentItem(GROUPS_TAB_INDEX);
+                }
+                return true;
             }
             if (itemId == R.id.navigation_dialer) {
                 if (viewPager.getCurrentItem() != DIALER_TAB_INDEX) {
@@ -558,11 +567,14 @@ public class MainActivity extends AppBaseActivity {
         selectedTabIndex = position;
         tabFragments.get(position).onSelect();
         updateBottomBarSelection(position);
+        invalidateOptionsMenu();
     }
 
     private void updateBottomBarSelection(int position) {
         if (bottomNavigationView == null) return;
-        int itemId = position == DIALER_TAB_INDEX ? R.id.navigation_dialer : R.id.navigation_contacts;
+        int itemId = R.id.navigation_contacts;
+        if (position == GROUPS_TAB_INDEX) itemId = R.id.navigation_groups;
+        else if (position == DIALER_TAB_INDEX) itemId = R.id.navigation_dialer;
         if (bottomNavigationView.getSelectedItemId() != itemId) {
             bottomNavigationView.setSelectedItemId(itemId);
         }
