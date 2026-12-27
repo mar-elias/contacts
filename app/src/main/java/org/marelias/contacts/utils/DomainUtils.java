@@ -82,6 +82,7 @@ import org.marelias.contacts.data.datastore.ContactsDataStore;
 import org.marelias.contacts.domain.Contact;
 import org.marelias.contacts.orm.PhoneNumber;
 import org.marelias.contacts.orm.VCardData;
+import org.marelias.contacts.utils.VCardUtils;
 
 /**
  * Created by sultanm on 7/22/17.
@@ -215,6 +216,7 @@ public class DomainUtils {
             else {
                 try {
                     VCard vcard = getVCardFromString(vCardData.vcardDataAsString);
+                    VCardUtils.stripPhotos(vcard);
                     vCardWriter.write(vcard);
                 } catch (IOException e) {
                     e.printStackTrace();

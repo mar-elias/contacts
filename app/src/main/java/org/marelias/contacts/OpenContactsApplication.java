@@ -12,8 +12,10 @@ import com.orm.SugarContext;
 
 import org.marelias.contacts.actions.ContactsHouseKeeping;
 import org.marelias.contacts.data.datastore.ContactsDataStore;
+import org.marelias.contacts.utils.AndroidUtils;
 import org.marelias.contacts.utils.CrashUtils;
 import org.marelias.contacts.utils.DomainUtils;
+import org.marelias.contacts.utils.VCardUtils;
 
 public class OpenContactsApplication extends MultiDexApplication {
 
@@ -23,6 +25,7 @@ public class OpenContactsApplication extends MultiDexApplication {
     public void onCreate() {
         super.onCreate();
         SugarContext.init(this);
+        AndroidUtils.processAsync(VCardUtils::stripPhotosFromStoredContacts);
         ContactsDataStore.init(getApplicationContext());
         DomainUtils.init(getApplicationContext());
         createNotificationChannels();

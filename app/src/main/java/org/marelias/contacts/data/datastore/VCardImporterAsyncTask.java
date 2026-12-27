@@ -21,6 +21,7 @@ import ezvcard.VCard;
 import org.marelias.contacts.R;
 import org.marelias.contacts.utils.AndroidUtils;
 import org.marelias.contacts.utils.CrashUtils;
+import org.marelias.contacts.utils.VCardUtils;
 //import org.marelias.contacts.utils.ZipUtils;
 
 public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VCard, Throwable>>> {
@@ -49,6 +50,7 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
             int numberOfvCardsImported = 0, numberOfCardsIgnored = 0;
             ContactsDataStore.requestPauseOnUpdates();
             for (VCard vcard : vCards) {
+                VCardUtils.stripPhotos(vcard);
                 try {
                     if (processVCard(vcard)) ++numberOfvCardsImported;
                     else ++numberOfCardsIgnored;

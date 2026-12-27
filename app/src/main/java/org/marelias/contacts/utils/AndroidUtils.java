@@ -88,6 +88,7 @@ import org.marelias.contacts.activities.EditContactActivity;
 import org.marelias.contacts.activities.MainActivity;
 import org.marelias.contacts.domain.Contact;
 import org.marelias.contacts.orm.PhoneNumber;
+import org.marelias.contacts.utils.VCardUtils;
 
 /**
  * Created by sultanm on 7/17/17.
@@ -607,7 +608,7 @@ public class AndroidUtils {
         try {
             tempFile = File.createTempFile("tempcontact", ".vcf");
             Writer fileWriter = new FileWriter(tempFile)
-                .append(vcardAsString);
+                .append(VCardUtils.writeVCardToString(VCardUtils.getVCardFromString(vcardAsString)));
             fileWriter.flush();
             fileWriter.close();
             tempFile.deleteOnExit();

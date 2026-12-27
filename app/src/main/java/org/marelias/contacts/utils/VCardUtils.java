@@ -27,6 +27,7 @@ import ezvcard.property.Categories;
 import ezvcard.property.Email;
 import ezvcard.property.FormattedName;
 import ezvcard.property.Note;
+import ezvcard.property.Photo;
 import ezvcard.property.RawProperty;
 import ezvcard.property.SimpleProperty;
 import ezvcard.property.StructuredName;
@@ -145,11 +146,33 @@ public class VCardUtils {
     }
 
     public static VCard getVCardFromString(String vcardAsString) throws IOException {
-        return new VCardReader(vcardAsString).readNext();
+        VCard vcard = new VCardReader(vcardAsString).readNext();
+        stripPhotos(vcard);
+        return vcard;
     }
 
     public static String writeVCardToString(VCard vcard) {
+        stripPhotos(vcard);
         return write(vcard).version(VCardVersion.V4_0).caretEncoding(true).go();
+    }
+
+    public static void stripPhotos(VCard vcard) {
+        if (vcard == null) return;
+        vcard.removeProperties(Photo.class);
+    }
+
+    public static void stripPhotosFromStoredContacts() {
+        for (VCardData vCardData : VCardData.listAll(VCardData.class)) {
+            if (vCardData.vcardDataAsString == null) continue;
+            try {
+                VCard vcard = new VCardReader(vCardData.vcardDataAsString).readNext();
+                if (vcard == null || vcard.getPhotos().isEmpty()) continue;
+                vCardData.vcardDataAsString = writeVCardToString(vcard);
+                vCardData.save();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     public static void markFavoriteInVCard(boolean isFavorite, VCard vcard) {
