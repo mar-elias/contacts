@@ -364,8 +364,6 @@ public class MainActivity extends AppBaseActivity {
             startActivity(new Intent(MainActivity.this, AboutActivity.class))
         ));
 
-        menu.findItem(R.id.action_groups).setOnMenuItemClickListener(getMenuItemClickHandlerFor(this::launchGroupsActivity));
-
         menu.findItem(R.id.action_birthdays).setOnMenuItemClickListener(getMenuItemClickHandlerFor(this::showBirthdaysDialog));
 
         // Set up sort menu items
@@ -529,6 +527,10 @@ public class MainActivity extends AppBaseActivity {
                     viewPager.setCurrentItem(CONTACTS_TAB_INDEX);
                 }
                 return true;
+            }
+            if (itemId == R.id.navigation_groups) {
+                launchGroupsActivity();
+                return false;
             }
             if (itemId == R.id.navigation_dialer) {
                 if (viewPager.getCurrentItem() != DIALER_TAB_INDEX) {

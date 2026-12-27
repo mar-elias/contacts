@@ -6,6 +6,11 @@
         android:title="@string/contacts" />
 
     <item
+        android:id="@+id/navigation_groups"
+        android:icon="@drawable/ic_group_merge_contacts_24dp"
+        android:title="@string/groupss" />
+
+    <item
         android:id="@+id/navigation_dialer"
         android:icon="@drawable/dial_pad"
         android:title="@string/dialer" />
