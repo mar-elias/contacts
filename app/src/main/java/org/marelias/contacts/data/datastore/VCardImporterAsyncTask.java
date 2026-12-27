@@ -31,6 +31,8 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
     private final Uri fileUri;
     private final ImportProgressListener importProgressListener;
     private WeakReference<Context> contextWeakReference;
+    private boolean importFailed;
+    private boolean updatesPaused;
 
     public VCardImporterAsyncTask(Uri fileUri, ImportProgressListener importProgressListener, Context context) {
         this.fileUri = fileUri;
@@ -49,6 +51,7 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
             publishProgress(PROGRESS_TOTAL_NUMBER_OF_VCARDS, vCards.size());
             int numberOfvCardsImported = 0, numberOfCardsIgnored = 0;
             ContactsDataStore.requestPauseOnUpdates();
+            updatesPaused = true;
             for (VCard vcard : vCards) {
                 VCardUtils.stripPhotos(vcard);
                 try {
@@ -61,15 +64,12 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
                 publishProgress(PROGRESS_NUMBER_OF_VCARDS_PROCESSED_UNTIL_NOW, numberOfvCardsImported, numberOfCardsIgnored);
             }
             publishProgress(PROGRESS_FINAL_RESULT_OF_IMPORT, numberOfvCardsImported, numberOfCardsIgnored);
+            updatesPaused = false;
             return vcardsAndTheirExceptions;
         } catch (FileNotFoundException e) {
-            e.printStackTrace();
-            AndroidUtils.toastFromNonUIThread(R.string.error_while_parsing_vcard_file, Toast.LENGTH_LONG, contextWeakReference.get());
-            CrashUtils.reportError(e, contextWeakReference.get());
+            markImportFailed(e, R.string.error_while_parsing_vcard_file);
         } catch (IOException e) {
-            e.printStackTrace();
-            AndroidUtils.toastFromNonUIThread(R.string.error_while_parsing_vcard_file, Toast.LENGTH_LONG, contextWeakReference.get());
-            CrashUtils.reportError(e, contextWeakReference.get());
+            markImportFailed(e, R.string.error_while_parsing_vcard_file);
         }
 //        catch (NoPasswordFoundException e) {
 //            e.printStackTrace();
@@ -77,11 +77,23 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
 //            vcardsAndTheirExceptions.add(new Pair<>(null, e));
 //        }
         catch (Exception e) {
-            e.printStackTrace();
-            AndroidUtils.toastFromNonUIThread(R.string.unexpected_error_happened, Toast.LENGTH_LONG, contextWeakReference.get());
-            CrashUtils.reportError(e, contextWeakReference.get());
+            markImportFailed(e, R.string.unexpected_error_happened);
+        } finally {
+            if (updatesPaused) {
+                ContactsDataStore.requestResumeUpdates();
+                ContactsDataStore.refreshStoreAsync();
+                invalidateGroups();
+                updatesPaused = false;
+            }
         }
         return vcardsAndTheirExceptions;
+    }
+
+    private void markImportFailed(Exception e, int messageRes) {
+        importFailed = true;
+        e.printStackTrace();
+        AndroidUtils.toastFromNonUIThread(messageRes, Toast.LENGTH_LONG, contextWeakReference.get());
+        CrashUtils.reportError(e, contextWeakReference.get());
     }
 
 //    @NonNull
@@ -107,9 +119,9 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
 
     @Override
     protected void onPostExecute(List<Pair<VCard, Throwable>> vCardsAndTheirExceptions) {
-        if (vCardsAndTheirExceptions.isEmpty())
+        if (!importFailed && vCardsAndTheirExceptions.isEmpty())
             AndroidUtils.toastFromNonUIThread(R.string.imported_successfully, Toast.LENGTH_LONG, contextWeakReference.get());
-        importProgressListener.onFinish(vCardsAndTheirExceptions);
+        importProgressListener.onFinish(vCardsAndTheirExceptions, importFailed);
     }
 
     @Override
@@ -141,7 +153,7 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
 
         void onNumberOfCardsProcessedUpdate(int imported, int ignored);
 
-        void onFinish(List<Pair<VCard, Throwable>> vCardsAndTheirExceptions);
+        void onFinish(List<Pair<VCard, Throwable>> vCardsAndTheirExceptions, boolean importFailed);
     }
 
 }

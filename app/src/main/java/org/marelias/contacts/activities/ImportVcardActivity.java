@@ -84,9 +84,12 @@ public class ImportVcardActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onFinish(List<Pair<VCard, Throwable>> vCardsAndTheirExceptions) {
+            public void onFinish(List<Pair<VCard, Throwable>> vCardsAndTheirExceptions, boolean importFailed) {
                 progressBarComponent.setProgress(progressBarComponent.getMax());
-                if (vCardsAndTheirExceptions.isEmpty()) return;
+                if (importFailed || vCardsAndTheirExceptions.isEmpty()) {
+                    finish();
+                    return;
+                }
                 if (vCardsAndTheirExceptions.get(0).first == null) {
                     finish();
                     return;
