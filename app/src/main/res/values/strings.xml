@@ -105,7 +105,6 @@
     <string name="default_social_app" tools:ignore="MissingTranslation">Default social app</string>
     <string name="do_you_want_to_import">Do you want to import</string>
     <string name="noname">NONAME</string>
-    <string name="keyboard_adjusts_views">Keyboard adjusts views</string>
     <string name="open_bottommenu_on_start">Open bottom menu on start</string>
     <string name="auto_cancel_missed_call_notifs">Should auto cancel missed call notifications</string>
     <string name="show_unknown_missed_call_notifs" tools:ignore="MissingTranslation">Show missed call notifications for unknown contacts</string>
@@ -175,7 +174,7 @@
     <string name="light_theme" tools:ignore="MissingTranslation">Light</string>
     <string name="dark_theme" tools:ignore="MissingTranslation">Dark</string>
     <string name="theme_preference_title">App Theme</string>
-    <string name="theme_preference_summary">Select desired theme across the app.</string>
+    <string name="theme_preference_summary">Restart app for icons to update correctly.</string>
     <string name="time_format_12hrs_preference_title">Time Format 12 hours</string>
     <string name="time_format_12hrs_preference_summary">Enables 12 hours clock with AM/PM</string>
     <string name="social_integration_preference_title" tools:ignore="MissingTranslation">Social integration</string>

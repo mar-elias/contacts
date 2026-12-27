@@ -22,7 +22,6 @@ import static org.marelias.contacts.utils.SharedPreferencesUtils.SORT_MODE_DATE;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.SORT_MODE_GROUP;
 //import static org.marelias.contacts.utils.SharedPreferencesUtils.shouldBottomMenuOpenByDefault;
 
-import static org.marelias.contacts.utils.SharedPreferencesUtils.shouldKeyboardResizeViews;
 //import static org.marelias.contacts.utils.SharedPreferencesUtils.shouldLaunchDefaultTab;
 //import static org.marelias.contacts.utils.SharedPreferencesUtils.shouldShowBottomMenu;
 //import static org.marelias.contacts.utils.ThemeUtils.getPrimaryColor;
@@ -176,8 +175,6 @@ public class MainActivity extends AppBaseActivity {
         } else {
             setupTabs();
             //setupBottomMenu();
-            if (shouldKeyboardResizeViews(this))
-                getWindow().setSoftInputMode(SOFT_INPUT_ADJUST_RESIZE);
             if (savedInstanceState != null) {
                 showTab(savedInstanceState.getInt(SELECTED_TAB_INDEX_STATE, CONTACTS_TAB_INDEX));
             } else if (handleIntent(getIntent())) ;
@@ -535,7 +532,7 @@ public class MainActivity extends AppBaseActivity {
     }
 
     private void updateSoftInputModeForTab(int position) {
-        if (position == DIALER_TAB_INDEX || shouldKeyboardResizeViews(this)) {
+        if (position == DIALER_TAB_INDEX) {
             getWindow().setSoftInputMode(SOFT_INPUT_ADJUST_RESIZE);
             return;
         }

@@ -76,10 +76,6 @@
             android:defaultValue="true"
             android:key="SHOULD_SHOW_UNKNOWN_CALLER_ID"
             android:title="@string/show_unknown_caller_id" />
-        <SwitchPreference
-            android:defaultValue="false"
-            android:key="KEYBOARD_RESIZE_VIEWS"
-            android:title="@string/keyboard_adjusts_views" />
 
         <SwitchPreference
             android:enabled="true"

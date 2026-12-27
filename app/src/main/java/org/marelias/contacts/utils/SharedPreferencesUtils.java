@@ -66,7 +66,6 @@ public class SharedPreferencesUtils {
     public static final String DEFAULT_SIM_SELECTION_ALWAYS_ASK = "-1";
     public static final String SHOULD_USE_SYSTEM_PHONE_APP = "SHOULD_USE_SYSTEM_PHONE_APP";
     public static final String SHORTCUTS_ADDED_IN_VERSION_SHARED_PREF_KEY = "SHORTCUTS_ADDED_IN_VERSION";
-    public static final String KEYBOARD_RESIZE_VIEWS_SHARED_PREF_KEY = "KEYBOARD_RESIZE_VIEWS";
 //    public static final String BOTTOM_MENU_OPEN_DEFAULT_SHARED_PREF_KEY = "BOTTOM_MENU_OPEN_DEFAULT";
     public static final String LAST_VISITED_GROUP_SHARED_PREF_KEY = "LAST_VISITED_GROUP";
     public static final String DEFAULT_SOCIAL_APP= "default_social_app";
@@ -256,10 +255,6 @@ public class SharedPreferencesUtils {
 
     public static void markAddedDynamicShortcuts(Context context) {
         updatePreference(SHORTCUTS_ADDED_IN_VERSION_SHARED_PREF_KEY, BuildConfig.VERSION_NAME, context);
-    }
-
-    public static boolean shouldKeyboardResizeViews(Context context) {
-        return getBoolean(KEYBOARD_RESIZE_VIEWS_SHARED_PREF_KEY, false, context);
     }
 
 //    public static boolean shouldBottomMenuOpenByDefault(Context context) {
