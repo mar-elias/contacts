@@ -1,3 +1,6 @@
+# v1.5.1
+- make the bar on top a bottom bar, put groups button in it
+
 # v1.4.0
 - Add sorting option (name/date/group)
 - Auto sort contact on add and modify

@@ -6,10 +6,9 @@ This app saves contacts in its own database seperate from android contacts. This
 
 # TODO:
 - Add creation date to each contact (should be visible)
-- make the bar on top a bottom bar, put groups button in it (https://gitlab.com/sultanahamer/OpenContacts/-/issues/266)
 
 # License:
-GPLv3. In addition to the licenses of the used libraries ./app/build.gradle, namely:
+GPLv3. In addition to the following libraries ./app/build.gradle:
 - com.googlecode.ez-vcard:ez-vcard:0.11.2 (<a href="https://mvnrepository.com/artifact/com.googlecode.ez-vcard/ez-vcard">BSD</a>)
 - com.github.chennaione:sugar:1.5 (<a href="https://github.com/chennaione/sugar">MIT</a>)
 - io.michaelrocks:libphonenumber-android:8.13.7 (<a href="https://github.com/MichaelRocks/libphonenumber-android/blob/master/LICENSE.txt">APACHE</a>)
