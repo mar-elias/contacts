@@ -7,6 +7,10 @@
         <attr name="reorderable" format="boolean" />
     </declare-styleable>
 
+    <declare-styleable name="EditSpinner">
+        <attr name="dropDownDrawable" format="reference" />
+    </declare-styleable>
+
     <declare-styleable name="ImageButtonWithTint">
         <attr name="android:src" />
     </declare-styleable>

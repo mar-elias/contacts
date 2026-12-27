@@ -102,7 +102,7 @@
                 android:background="@drawable/groups_spinner_border"
                 android:padding="8dp">
 
-                <com.thomashaertel.widget.MultiSpinner
+                <org.marelias.contacts.components.MultiSpinner
                     android:id="@+id/groups"
                     android:hint="@string/groupss"
                     android:layout_width="match_parent"

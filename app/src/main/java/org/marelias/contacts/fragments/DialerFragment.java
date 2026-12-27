@@ -24,13 +24,11 @@ import android.widget.ListView;
 
 import androidx.annotation.Nullable;
 
-import com.github.underscore.Consumer;
-import com.github.underscore.U;
-
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.marelias.contacts.ContactsListViewAdapter;
 import org.marelias.contacts.R;
@@ -94,7 +92,7 @@ public class DialerFragment extends AppBaseFragment implements SelectableTab {
                 if (contactsMatchingT9.isEmpty())
                     hideSearchListAndUpdateUIForRest();
                 else {
-                    List<Contact> finalListOfContacts = U.flatten(Arrays.asList(contactsMatchingT9));
+                    List<Contact> finalListOfContacts = new ArrayList<>(contactsMatchingT9);
                     Collections.sort(finalListOfContacts, DomainUtils.getContactComparatorBasedOnLastAccessed());
                     searchListAdapter.clear();
                     searchListAdapter.addAll(finalListOfContacts);

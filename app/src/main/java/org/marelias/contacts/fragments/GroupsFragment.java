@@ -32,7 +32,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatSpinner;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -93,9 +93,7 @@ public class GroupsFragment extends AppBaseFragment implements SelectableTab {
 
     private void refreshContent() {
         if (rootView == null) return;
-        allGroups = U.chain(ContactGroupsDataStore.getAllGroups())
-            .sortBy(ContactGroup::getName)
-            .value();
+        allGroups = Common.sortBy(ContactGroupsDataStore.getAllGroups(), ContactGroup::getName);
         if (allGroups.isEmpty()) showEmptyGroupsMessage();
         else setupAndShowGroups();
         if (getActivity() != null) getActivity().invalidateOptionsMenu();
@@ -111,7 +109,7 @@ public class GroupsFragment extends AppBaseFragment implements SelectableTab {
     private int getSelectedGroupIndex() {
         String lastVisitedGroupName = getLastVisistedGroup(requireContext());
         if (isEmpty(lastVisitedGroupName)) return 0;
-        int selectedGroupIndex = U.findIndex(allGroups, group -> group.getName().equals(lastVisitedGroupName));
+        int selectedGroupIndex = Common.findIndex(allGroups, group -> group.getName().equals(lastVisitedGroupName));
         return selectedGroupIndex == -1 ? 0 : selectedGroupIndex;
     }
 
@@ -207,7 +205,7 @@ public class GroupsFragment extends AppBaseFragment implements SelectableTab {
                 .setIcon(R.drawable.ic_chat_black_24dp)
                 .setOnMenuItemClickListener(item -> {
                     ContactGroup selectedGroup = (ContactGroup) groupNameSpinner.getSelectedItem();
-                    message(U.map(selectedGroup.contacts, contact -> contact.primaryPhoneNumber.phoneNumber), requireContext());
+                    message(Common.map(selectedGroup.contacts, contact -> contact.primaryPhoneNumber.phoneNumber), requireContext());
                     return true;
                 });
             menu.add(R.string.deletegroup)

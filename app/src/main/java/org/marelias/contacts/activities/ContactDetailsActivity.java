@@ -30,7 +30,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 
 import java.io.IOException;
 import java.util.List;
@@ -157,7 +157,7 @@ public class ContactDetailsActivity extends AppBaseActivity {
     }
 
     private void fillWebsite() {
-        Url url = U.firstOrNull(vcard.getUrls());
+        Url url = Common.firstOrNull(vcard.getUrls());
         View websiteCard = findViewById(R.id.website_card);
         if (url == null) {
             websiteCard.setVisibility(GONE);
@@ -184,7 +184,7 @@ public class ContactDetailsActivity extends AppBaseActivity {
 
 
     private void fillNotes() {
-        Note note = U.firstOrNull(vcard.getNotes());
+        Note note = Common.firstOrNull(vcard.getNotes());
         View notesCard = findViewById(R.id.notes_card);
         if (note == null) {
             notesCard.setVisibility(GONE);
@@ -200,7 +200,7 @@ public class ContactDetailsActivity extends AppBaseActivity {
     }
 
     private void fillEmailAddress() {
-        if (U.isEmpty(vcard.getEmails())) {
+        if (Common.isNullOrEmpty(vcard.getEmails())) {
             findViewById(R.id.email_card).setVisibility(GONE);
             return;
         }
@@ -209,19 +209,19 @@ public class ContactDetailsActivity extends AppBaseActivity {
         List<Email> emails = vcard.getEmails();
         ExpandedList emailsExpandedListView = new ExpandedList.Builder(this)
             .withOnItemClickListener(index -> copyToClipboard(emails.get(index).getValue(), true, this))
-            .withItems(U.map(emails, email -> new Pair<>(email.getValue(), DomainUtils.getEmailTypeTranslatedText(email.getTypes(), this))))
+            .withItems(Common.map(emails, email -> new Pair<>(email.getValue(), DomainUtils.getEmailTypeTranslatedText(email.getTypes(), this))))
             .build();
         emailAddressLinearLayout.addView(emailsExpandedListView);
     }
 
     private void fillPhoneNumbers() {
-        if (U.isEmpty(vcard.getTelephoneNumbers())) {
+        if (Common.isNullOrEmpty(vcard.getTelephoneNumbers())) {
             findViewById(R.id.phone_card).setVisibility(GONE);
             return;
         }
         findViewById(R.id.phone_card).setVisibility(VISIBLE);
         phoneNumbersLinearLayout.removeAllViews();
-        U.forEach(vcard.getTelephoneNumbers(), telephone -> {
+        Common.forEach(vcard.getTelephoneNumbers(), telephone -> {
             View inflatedView = layoutInflater.inflate(R.layout.contact_details_row, phoneNumbersLinearLayout, false);
             String telephoneText = getMobileNumber(telephone);
             ((TextView) inflatedView.findViewById(R.id.textview_phone_number)).setText(telephoneText);

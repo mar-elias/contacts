@@ -29,8 +29,8 @@ import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import com.github.underscore.U;
-import com.thomashaertel.widget.MultiSpinner;
+import org.marelias.contacts.components.MultiSpinner;
+import org.marelias.contacts.utils.Common;
 
 import java.io.IOException;
 import java.util.Calendar;
@@ -177,9 +177,7 @@ public class EditContactActivity extends AppBaseActivity {
     }
 
     private List<String> getAllGroupNames() {
-        return U.chain(ContactGroupsDataStore.getAllGroups())
-            .map(ContactGroup::getName)
-            .value();
+        return Common.map(ContactGroupsDataStore.getAllGroups(), ContactGroup::getName);
     }
 
     private void fillDateOfBirth() {
@@ -189,34 +187,34 @@ public class EditContactActivity extends AppBaseActivity {
     }
 
     private void fillWebsite() {
-        Url url = U.firstOrNull(vcardBeforeEdit.getUrls());
+        Url url = Common.firstOrNull(vcardBeforeEdit.getUrls());
         if (url == null) return;
         websiteTextInputEditText.setText(url.getValue());
     }
 
     private void fillNotes() {
-        Note note = U.firstOrNull(vcardBeforeEdit.getNotes());
+        Note note = Common.firstOrNull(vcardBeforeEdit.getNotes());
         if (note == null) return;
         notesTextInputEditText.setText(note.getValue());
     }
 
     private void fillEmails() {
         List<Email> emails = vcardBeforeEdit.getEmails();
-        if (U.isEmpty(emails)) {
+        if (Common.isNullOrEmpty(emails)) {
             emailsInputCollection.addOneMoreView();
             return;
         }
-        U.forEach(emails, email -> emailsInputCollection.addOneMoreView(email.getValue(), DomainUtils.getEmailTypeTranslatedText(email.getTypes(), EditContactActivity.this)));
+        Common.forEach(emails, email -> emailsInputCollection.addOneMoreView(email.getValue(), DomainUtils.getEmailTypeTranslatedText(email.getTypes(), EditContactActivity.this)));
     }
 
     private void fillTelephoneNumbers() {
         List<Telephone> telephoneNumbers = vcardBeforeEdit.getTelephoneNumbers();
         String newPhoneNumberToBeAdded = getIntent().getStringExtra(INTENT_EXTRA_STRING_PHONE_NUMBER);
-        if (U.isEmpty(telephoneNumbers)) {
+        if (Common.isNullOrEmpty(telephoneNumbers)) {
             phoneNumbersInputCollection.addOneMoreView(newPhoneNumberToBeAdded, defaultPhoneNumberTypeTranslatedText);
             return;
         }
-        U.forEach(telephoneNumbers, telephoneNumber -> phoneNumbersInputCollection.addOneMoreView(getMobileNumber(telephoneNumber), DomainUtils.getMobileNumberTypeTranslatedText(telephoneNumber.getTypes(), EditContactActivity.this)));
+        Common.forEach(telephoneNumbers, telephoneNumber -> phoneNumbersInputCollection.addOneMoreView(getMobileNumber(telephoneNumber), DomainUtils.getMobileNumberTypeTranslatedText(telephoneNumber.getTypes(), EditContactActivity.this)));
         if (newPhoneNumberToBeAdded != null)
             phoneNumbersInputCollection.addOneMoreView(newPhoneNumberToBeAdded, defaultPhoneNumberTypeTranslatedText);
     }
@@ -296,7 +294,7 @@ public class EditContactActivity extends AppBaseActivity {
         if (allGroups.isEmpty() || selectionMatrix == null || selectionMatrix.length != allGroups.size()) {
             return;
         }
-        List<String> newGroupNames = U.filterIndexed(allGroups, (index, item) -> selectionMatrix[index]);
+        List<String> newGroupNames = Common.filterIndexed(allGroups, (index, item) -> selectionMatrix[index]);
         newVCard.removeProperties(Categories.class);
         if (newGroupNames.isEmpty()) return;
         VCardUtils.setCategories(newGroupNames, newVCard);
@@ -335,9 +333,7 @@ public class EditContactActivity extends AppBaseActivity {
     private void replaceEmailsFromFields(VCard vcard) {
         vcard.removeProperties(Email.class);
         if (emailsInputCollection.isEmpty()) return;
-        U.chain(emailsInputCollection.getValuesAndTypes())
-            .map(this::createEmail)
-            .forEach(vcard::addEmail);
+        Common.forEach(Common.map(emailsInputCollection.getValuesAndTypes(), this::createEmail), vcard::addEmail);
     }
 
     private void replaceTelephoneNumbersFromFields(VCard vcard) {

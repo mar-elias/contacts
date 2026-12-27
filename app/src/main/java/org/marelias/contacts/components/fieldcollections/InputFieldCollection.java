@@ -13,7 +13,7 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -86,7 +86,7 @@ public abstract class InputFieldCollection<H extends FieldViewHolder> extends Li
         int childCount = fieldViewHoldersList.size();
         if (childCount == 0)
             return true;
-        return !U.any(fieldViewHoldersList, fieldViewHolder -> !TextUtils.isEmpty(fieldViewHolder.getValue()));
+        return !Common.any(fieldViewHoldersList, fieldViewHolder -> !TextUtils.isEmpty(fieldViewHolder.getValue()));
     }
 
     public void setOnAddMoreClick(Runnable onAddMoreClick) {

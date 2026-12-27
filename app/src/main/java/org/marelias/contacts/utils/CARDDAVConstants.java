@@ -1,9 +1,6 @@
 package org.marelias.contacts.utils;
 
-import com.github.underscore.Tuple;
-import com.github.underscore.U;
-
-import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Map;
 
 public interface CARDDAVConstants {
@@ -77,14 +74,15 @@ public interface CARDDAVConstants {
     };
     CheekyCarddavServerStuff otherServerConstants = new CheekyCarddavServerStuff("Other");
 
-    Map<String, CheekyCarddavServerStuff> carddavServersCheekyStuffMap = U.toMap(
-        Arrays.asList(
-            new Tuple<>(mailboxServerConstants.name, mailboxServerConstants),
-            new Tuple<>(radicaleServerConstants.name, radicaleServerConstants),
-            new Tuple<>(nextCloudConstants.name, nextCloudConstants),
-            new Tuple<>(sogoConstants.name, sogoConstants),
-            new Tuple<>(otherServerConstants.name, otherServerConstants)
-        )
-    );
-}
+    Map<String, CheekyCarddavServerStuff> carddavServersCheekyStuffMap = createCarddavServersMap();
 
+    static Map<String, CheekyCarddavServerStuff> createCarddavServersMap() {
+        Map<String, CheekyCarddavServerStuff> map = new HashMap<>();
+        map.put(mailboxServerConstants.name, mailboxServerConstants);
+        map.put(radicaleServerConstants.name, radicaleServerConstants);
+        map.put(nextCloudConstants.name, nextCloudConstants);
+        map.put(sogoConstants.name, sogoConstants);
+        map.put(otherServerConstants.name, otherServerConstants);
+        return map;
+    }
+}

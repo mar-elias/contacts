@@ -8,8 +8,11 @@ import static org.marelias.contacts.utils.SharedPreferencesUtils.SINGLE_CONTACT_
 
 import android.content.Context;
 
-import com.github.underscore.lodash.U;
+import org.json.JSONException;
+import org.json.JSONObject;
 
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 import org.marelias.contacts.domain.Contact;
@@ -20,7 +23,7 @@ public class SingleContactWidgetDataStore {
     public static void saveSingleContactWidget(int widgetId, long contactId, Context context) {
         Map<String, Long> singleContactWidgetToContactMapping = getSingleContactWidgetIdToContactMap(context);
         singleContactWidgetToContactMapping.put(String.valueOf(widgetId), contactId);
-        updatePreference(SINGLE_CONTACT_WIDGET_TO_CONTACT_MAPPING, U.toJson(singleContactWidgetToContactMapping), context);
+        updatePreference(SINGLE_CONTACT_WIDGET_TO_CONTACT_MAPPING, toJson(singleContactWidgetToContactMapping), context);
     }
 
     public static Contact getContactForSingleContactWidget(int widgetId, Context context) throws Exception {
@@ -32,7 +35,7 @@ public class SingleContactWidgetDataStore {
     public static void removeSingleContactWidgets(int[] widgetIds, Context context) {
         Map<String, Long> singleContactWidgetIdToContactMap = getSingleContactWidgetIdToContactMap(context);
         Common.forEach(widgetIds, id -> singleContactWidgetIdToContactMap.remove(String.valueOf(id)));
-        updatePreference(SINGLE_CONTACT_WIDGET_TO_CONTACT_MAPPING, U.toJson(singleContactWidgetIdToContactMap), context);
+        updatePreference(SINGLE_CONTACT_WIDGET_TO_CONTACT_MAPPING, toJson(singleContactWidgetIdToContactMap), context);
     }
 
     public static void replaceOldWithNewWidgetIds(int[] oldWidgetIds, int[] newWidgetIds, Context context) {
@@ -48,7 +51,32 @@ public class SingleContactWidgetDataStore {
 
     private static Map<String, Long> getSingleContactWidgetIdToContactMap(Context context) {
         String singleContactWidgetToContactMappingString = getStringFromPreferences(SINGLE_CONTACT_WIDGET_TO_CONTACT_MAPPING, "{}", context);
-        return (Map<String, Long>) U.fromJson(singleContactWidgetToContactMappingString);
+        return fromJson(singleContactWidgetToContactMappingString);
+    }
+
+    private static String toJson(Map<String, Long> map) {
+        JSONObject jsonObject = new JSONObject();
+        try {
+            for (Map.Entry<String, Long> entry : map.entrySet()) {
+                jsonObject.put(entry.getKey(), entry.getValue());
+            }
+        } catch (JSONException ignored) {
+        }
+        return jsonObject.toString();
+    }
+
+    private static Map<String, Long> fromJson(String json) {
+        Map<String, Long> map = new HashMap<>();
+        try {
+            JSONObject jsonObject = new JSONObject(json);
+            Iterator<String> keys = jsonObject.keys();
+            while (keys.hasNext()) {
+                String key = keys.next();
+                map.put(key, jsonObject.getLong(key));
+            }
+        } catch (JSONException ignored) {
+        }
+        return map;
     }
 
 }

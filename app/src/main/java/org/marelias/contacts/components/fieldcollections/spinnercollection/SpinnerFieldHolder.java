@@ -6,7 +6,7 @@ import static org.marelias.contacts.utils.SpinnerUtil.setupSpinner;
 import android.content.Context;
 import android.view.View;
 
-import com.reginald.editspinner.EditSpinner;
+import org.marelias.contacts.components.EditSpinner;
 
 import java.util.List;
 

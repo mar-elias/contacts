@@ -10,7 +10,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import androidx.core.util.Pair;
 import android.view.View;
 
-import com.reginald.editspinner.EditSpinner;
+import org.marelias.contacts.components.EditSpinner;
 
 import java.util.List;
 

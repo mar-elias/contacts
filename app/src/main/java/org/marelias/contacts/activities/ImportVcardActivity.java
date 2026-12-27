@@ -14,7 +14,7 @@ import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 
 import java.util.List;
 
@@ -125,7 +125,7 @@ public class ImportVcardActivity extends AppCompatActivity {
     }
 
     private String formatImportErrorsAsString(List<Pair<VCard, Throwable>> vCardsAndTheirExceptions) {
-        return U.reduce(vCardsAndTheirExceptions, (accumulatingStringBuffer, currentvCardAndException) ->
+        return Common.reduce(vCardsAndTheirExceptions, (accumulatingStringBuffer, currentvCardAndException) ->
             accumulatingStringBuffer.append(currentvCardAndException.first.write())
                 .append("\n\n")
                 .append(Log.getStackTraceString(currentvCardAndException.second))

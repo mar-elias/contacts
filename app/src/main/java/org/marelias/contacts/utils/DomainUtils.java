@@ -41,10 +41,6 @@ import androidx.core.content.pm.ShortcutInfoCompat;
 import androidx.core.content.pm.ShortcutManagerCompat;
 import androidx.documentfile.provider.DocumentFile;
 
-import com.github.underscore.U;
-import com.opencsv.CSVWriterBuilder;
-import com.opencsv.ICSVWriter;
-
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
@@ -251,7 +247,7 @@ public class DomainUtils {
     }
 
     public static String getPhoneNumberWithoutCountryCodeAndFormatting(String phoneNumber) throws Exception{
-        return String.valueOf(U.first(phoneNumberUtil.findNumbers(phoneNumber, countryCodeInUpperCase)).number().getNationalNumber());
+        return String.valueOf(Common.first(phoneNumberUtil.findNumbers(phoneNumber, countryCodeInUpperCase)).number().getNationalNumber());
     }
 
     public static String getMinimumDigitsOfPhoneNumberToMatch(String phoneNumber) {
@@ -274,8 +270,8 @@ public class DomainUtils {
     public static List<String> cross(List<String> firstSetOfWords, Set<String> secondSetOfWords) {
         if(firstSetOfWords.isEmpty()) return List.copyOf(secondSetOfWords);
         if(secondSetOfWords.isEmpty()) return firstSetOfWords;
-        return U.flatten(
-            U.map(firstSetOfWords, wordFromFirstSet -> Common.map(secondSetOfWords, wordFromSecondSet -> wordFromFirstSet.concat(" ").concat(wordFromSecondSet)))
+        return Common.flatten(
+            Common.map(firstSetOfWords, wordFromFirstSet -> Common.map(secondSetOfWords, wordFromSecondSet -> wordFromFirstSet.concat(" ").concat(wordFromSecondSet)))
         );
     }
 
@@ -297,7 +293,7 @@ public class DomainUtils {
 
     private static String getInitialsOfEachWord(String text) {
         if (TextUtils.isEmpty(text)) return "";
-        return U.join(Common.map(text.split(" "), word -> TextUtils.isEmpty(word) ? "" : word.charAt(0)), "");
+        return Common.join(Common.map(text.split(" "), word -> TextUtils.isEmpty(word) ? "" : word.charAt(0)), "");
     }
 
     private static Map<TelephoneType, String> getMobileNumberTypeToTranslatedTextMap(Context context) {
@@ -319,12 +315,12 @@ public class DomainUtils {
         if (telephoneTypes.contains(TelephoneType.FAX)) {
             return mobileNumberTypeToTranslatedTextMap.get(TelephoneType.FAX);
         }
-        return getOrDefault(mobileNumberTypeToTranslatedTextMap, U.first(telephoneTypes), U.first(telephoneTypes).getValue());
+        return getOrDefault(mobileNumberTypeToTranslatedTextMap, telephoneTypes.get(0), telephoneTypes.get(0).getValue());
     }
 
     public static TelephoneType getMobileNumberType(String translatedText, Context context) {
         if (translatedTextToMobileNumberType == null)
-            translatedTextToMobileNumberType = U.toMap(U.invert(getMobileNumberTypeToTranslatedTextMap(context)));
+            translatedTextToMobileNumberType = Common.invert(getMobileNumberTypeToTranslatedTextMap(context));
         return getOrDefault(translatedTextToMobileNumberType, translatedText, TelephoneType.get(translatedText));
     }
 
@@ -342,12 +338,12 @@ public class DomainUtils {
             defaultAddressTypeTranslatedText = getAddressTypeToTranslatedTextMap(context).get(defaultAddressType);
         List<AddressType> types = address.getTypes();
         if (types.isEmpty()) return defaultAddressTypeTranslatedText;
-        return getOrDefault(getAddressTypeToTranslatedTextMap(context), U.first(types), U.first(types).getValue());
+        return getOrDefault(getAddressTypeToTranslatedTextMap(context), types.get(0), types.get(0).getValue());
     }
 
     public static AddressType getAddressType(String translatedText, Context context) {
         if (translatedTextToAddressType == null)
-            translatedTextToAddressType = U.toMap(U.invert(getAddressTypeToTranslatedTextMap(context)));
+            translatedTextToAddressType = Common.invert(getAddressTypeToTranslatedTextMap(context));
         return getOrDefault(translatedTextToAddressType, translatedText, AddressType.get(translatedText));
     }
 
@@ -365,12 +361,12 @@ public class DomainUtils {
         if (defaultEmailType == null)
             defaultEmailTypeTranslatedText = getEmailTypeToTranslatedTextMap(context).get(defaultEmailType);
         if (types.isEmpty()) return defaultEmailTypeTranslatedText;
-        return getOrDefault(getEmailTypeToTranslatedTextMap(context), U.first(types), U.first(types).getValue());
+        return getOrDefault(getEmailTypeToTranslatedTextMap(context), types.get(0), types.get(0).getValue());
     }
 
     public static EmailType getEmailType(String translatedText, Context context) {
         if (translatedTextToEmailType == null)
-            translatedTextToEmailType = U.toMap(U.invert(getEmailTypeToTranslatedTextMap(context)));
+            translatedTextToEmailType = Common.invert(getEmailTypeToTranslatedTextMap(context));
         return getOrDefault(translatedTextToEmailType, translatedText, EmailType.get(translatedText));
     }
 
@@ -384,7 +380,7 @@ public class DomainUtils {
     }
 
     public static List<Contact> sortContactsBasedOnName(Collection<Contact> contacts, Context context) {
-        List<Contact> newContactsList = U.copyOf(contacts);
+        List<Contact> newContactsList = Common.copyOf(contacts);
         Collections.sort(newContactsList, getContactComparatorBasedOnName(context));
         return newContactsList;
     }
@@ -473,13 +469,13 @@ public class DomainUtils {
     }
 
     public static List<Contact> sortContactsBasedOnCreationDate(Collection<Contact> contacts, Context context) {
-        List<Contact> newContactsList = U.copyOf(contacts);
+        List<Contact> newContactsList = Common.copyOf(contacts);
         Collections.sort(newContactsList, getContactComparatorBasedOnCreationDate());
         return newContactsList;
     }
 
     public static List<Contact> sortContactsBasedOnGroup(Collection<Contact> contacts, Context context) {
-        List<Contact> newContactsList = U.copyOf(contacts);
+        List<Contact> newContactsList = Common.copyOf(contacts);
         Collections.sort(newContactsList, getContactComparatorBasedOnGroup(context));
         return newContactsList;
     }
@@ -520,9 +516,10 @@ public class DomainUtils {
     public static void removeAnyMissedCallNotifications(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return;
         NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-        U.chain(notificationManager.getActiveNotifications())
-            .filter(notification -> isMissedCallNotification(context, notification))
-            .forEach(notification -> notificationManager.cancel(notification.getId()));
+        Common.forEach(
+            Common.filter(Arrays.asList(notificationManager.getActiveNotifications()), notification -> isMissedCallNotification(context, notification)),
+            notification -> notificationManager.cancel(notification.getId())
+        );
     }
 
     @RequiresApi(api = Build.VERSION_CODES.KITKAT)
@@ -534,9 +531,7 @@ public class DomainUtils {
         Contact contactToShare = ContactsDataStore.getContactWithId(contactId);
         StringBuffer contactAsText = new StringBuffer();
         contactAsText.append(String.format("%s: %s\n", context.getString(R.string.name), contactToShare.name));
-        U.chain(contactToShare.phoneNumbers)
-            .map(phoneNumber -> phoneNumber.phoneNumber)
-            .forEach(numberAsString -> contactAsText.append(numberAsString + "\n"));
+        Common.forEach(contactToShare.phoneNumbers, phoneNumber -> contactAsText.append(phoneNumber.phoneNumber).append("\n"));
         AndroidUtils.shareText(contactAsText.toString(), context);
     }
 

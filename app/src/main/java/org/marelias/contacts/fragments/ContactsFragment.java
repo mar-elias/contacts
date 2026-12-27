@@ -11,7 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
-import com.github.underscore.Supplier;
+import java.util.function.Supplier;
 
 import org.marelias.contacts.ContactsListView;
 import org.marelias.contacts.activities.MainActivity;

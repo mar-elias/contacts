@@ -8,7 +8,7 @@ import static org.marelias.contacts.utils.DomainUtils.getNumericKeyPadNumberForS
 import androidx.annotation.NonNull;
 import android.text.TextUtils;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -138,21 +138,21 @@ public class Contact implements Serializable {
     public List<String> addGroup(String newGroupName) {
         List<String> groupNames = getGroupNames();
         if (groupNames.contains(newGroupName)) return groupNames;
-        groupNames = U.concat(groupNames, Collections.singleton(newGroupName));
+        groupNames = Common.concat(groupNames, Collections.singleton(newGroupName));
         this.groups = getGroupsNamesCSVString(groupNames);
         return groupNames;
     }
 
     public List<String> removeGroup(String groupNameToRemove) {
         List<String> groupNames = getGroupNames();
-        List<String> finalGroupNames = U.reject(groupNames, groupNameToRemove::equals);
+        List<String> finalGroupNames = Common.reject(groupNames, groupNameToRemove::equals);
         if (finalGroupNames.size() == groupNames.size()) return groupNames;
         this.groups = getGroupsNamesCSVString(finalGroupNames);
         return finalGroupNames;
     }
 
     public static String getGroupsNamesCSVString(List<String> groups) {
-        return U.join(groups, GROUPS_SEPERATOR_CHAR);
+        return Common.join(groups, GROUPS_SEPERATOR_CHAR);
     }
 
     @Override

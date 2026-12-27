@@ -29,7 +29,7 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.ListView;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -90,9 +90,7 @@ public class GroupsActivity extends AppBaseActivity {
     }
 
     private void refreshContent() {
-        allGroups = U.chain(ContactGroupsDataStore.getAllGroups())
-            .sortBy(ContactGroup::getName)
-            .value();
+        allGroups = Common.sortBy(ContactGroupsDataStore.getAllGroups(), ContactGroup::getName);
         if (allGroups.isEmpty()) showEmptyGroupsMessage();
         else setupAndShowGroups();
     }
@@ -107,7 +105,7 @@ public class GroupsActivity extends AppBaseActivity {
     private int getSelectedGroupIndex() {
         String lastVisitedGroupName = getLastVisistedGroup(this);
         if (isEmpty(lastVisitedGroupName)) return 0;
-        int selectedGroupIndex = U.findIndex(allGroups, group -> group.getName().equals(lastVisitedGroupName));
+        int selectedGroupIndex = Common.findIndex(allGroups, group -> group.getName().equals(lastVisitedGroupName));
         return selectedGroupIndex == -1 ? 0 : selectedGroupIndex;
     }
 
@@ -202,7 +200,7 @@ public class GroupsActivity extends AppBaseActivity {
             .setIcon(R.drawable.ic_chat_black_24dp)
             .setOnMenuItemClickListener(item -> {
                 ContactGroup selectedGroup = (ContactGroup) groupNameSpinner.getSelectedItem();
-                message(U.map(selectedGroup.contacts, contact -> contact.primaryPhoneNumber.phoneNumber), this);
+                message(Common.map(selectedGroup.contacts, contact -> contact.primaryPhoneNumber.phoneNumber), this);
                 return true;
             });
 

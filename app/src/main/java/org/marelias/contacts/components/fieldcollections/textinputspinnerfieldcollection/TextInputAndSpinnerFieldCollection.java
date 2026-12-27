@@ -18,8 +18,6 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.widget.ScrollView;
 
-import com.github.underscore.U;
-
 import java.util.List;
 
 import org.marelias.contacts.R;
@@ -231,9 +229,10 @@ public class TextInputAndSpinnerFieldCollection extends InputFieldCollection<Tex
     public List<Pair<String, String>> getValuesAndTypes() {
         int childCount = fieldViewHoldersList.size();
         if (childCount == 0) return null;
-        return U.chain(mapIndexes(childCount, index -> fieldViewHoldersList.get(index).getValueAndTypeAsPair()))
-            .reject(valueAndTypePair -> TextUtils.isEmpty(valueAndTypePair.first))
-            .value();
+        return Common.reject(
+            mapIndexes(childCount, index -> fieldViewHoldersList.get(index).getValueAndTypeAsPair()),
+            valueAndTypePair -> TextUtils.isEmpty(valueAndTypePair.first)
+        );
     }
 
     public void set(String hint, int inputType, List<String> fieldTypes) {

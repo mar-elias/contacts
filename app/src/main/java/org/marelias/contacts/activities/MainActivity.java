@@ -54,7 +54,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.ArrayList;
@@ -502,9 +502,9 @@ public class MainActivity extends AppBaseActivity {
         viewPager = findViewById(R.id.view_pager);
         List<Fragment> fragmentsList = getSupportFragmentManager().getFragments();
         if (!fragmentsList.isEmpty()) {
-            contactsFragment = U.find(fragmentsList, frag -> frag instanceof ContactsFragment).map(f -> (ContactsFragment)f ).or(new ContactsFragment());
-            groupsFragment = U.find(fragmentsList, frag -> frag instanceof GroupsFragment).map(f -> (GroupsFragment)f ).or(new GroupsFragment());
-            dialerFragment = U.find(fragmentsList, frag -> frag instanceof DialerFragment).map(f -> (DialerFragment)f ).or(new DialerFragment());
+            contactsFragment = existingFragmentOrNew(fragmentsList, ContactsFragment.class, new ContactsFragment());
+            groupsFragment = existingFragmentOrNew(fragmentsList, GroupsFragment.class, new GroupsFragment());
+            dialerFragment = existingFragmentOrNew(fragmentsList, DialerFragment.class, new DialerFragment());
         } else {
             contactsFragment = new ContactsFragment();
             groupsFragment = new GroupsFragment();
@@ -558,6 +558,11 @@ public class MainActivity extends AppBaseActivity {
             }
         });
         selectTab(viewPager.getCurrentItem());
+    }
+
+    private static <T extends Fragment> T existingFragmentOrNew(List<Fragment> fragmentsList, Class<T> fragmentClass, T fallback) {
+        Fragment existing = Common.findOrNull(fragmentsList, fragmentClass::isInstance);
+        return existing == null ? fallback : fragmentClass.cast(existing);
     }
 
     private void selectTab(int position) {

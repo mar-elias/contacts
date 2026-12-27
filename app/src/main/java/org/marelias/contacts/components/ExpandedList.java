@@ -9,7 +9,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 
-import com.github.underscore.U;
 
 import java.util.List;
 
@@ -60,7 +59,7 @@ public class ExpandedList extends LinearLayout {
 
     public void setItems(List<Pair<String, String>> items) {
         removeAllViews();
-        U.forEachIndexed(items, (index, item) -> {
+        Common.forEachIndexed(items, (index, item) -> {
             View inflatedView = layoutInflater.inflate(R.layout.layout_item_title_and_type, this, false);
             ((AppCompatTextView) inflatedView.findViewById(R.id.textview_content)).setText(item.first);
             ((AppCompatTextView) inflatedView.findViewById(R.id.textview_type)).setText(item.second);

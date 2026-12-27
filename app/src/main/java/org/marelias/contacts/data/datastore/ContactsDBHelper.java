@@ -20,7 +20,7 @@ import android.content.Context;
 import androidx.annotation.Nullable;
 import androidx.core.util.Pair;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -119,16 +119,17 @@ public class ContactsDBHelper {
                 tempContact = createNewDomainContact(dbPhoneNumber.contact, Collections.singletonList(dbPhoneNumber));
                 contactsMap.put(tempContact.id, tempContact);
             } else {
-                List<PhoneNumber> combinedPhoneNumbers = U.concat(tempContact.phoneNumbers, Collections.singletonList(dbPhoneNumber));
+                List<PhoneNumber> combinedPhoneNumbers = Common.concat(tempContact.phoneNumbers, Collections.singletonList(dbPhoneNumber));
                 contactsMap.put(tempContact.id, createNewDomainContact(dbPhoneNumber.contact, combinedPhoneNumbers));
             }
 
         }
         //for contacts without phone numbers
         List<PhoneNumber> emptyPhoneNumbersList = Collections.emptyList();
-        new U.Chain<>(Contact.listAll(Contact.class))
-            .filter(ormContact -> !contactsMap.containsKey(ormContact.getId()))
-            .forEach(ormContact -> contactsMap.put(ormContact.getId(), createNewDomainContact(ormContact, emptyPhoneNumbersList)));
+        Common.forEach(
+            Common.filter(Contact.listAll(Contact.class), ormContact -> !contactsMap.containsKey(ormContact.getId())),
+            ormContact -> contactsMap.put(ormContact.getId(), createNewDomainContact(ormContact, emptyPhoneNumbersList))
+        );
 
         return new ArrayList<>(contactsMap.values());
     }
@@ -246,7 +247,7 @@ public class ContactsDBHelper {
     }
 
     public static void unmarkContactAsTemporary(long id) {
-        U.forEach(TemporaryContact.find(TemporaryContact.class, "contact = ?", "" + id),
+        Common.forEach(TemporaryContact.find(TemporaryContact.class, "contact = ?", "" + id),
             tempContact -> tempContact.delete()
         );
     }

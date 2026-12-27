@@ -5,7 +5,7 @@ import static org.marelias.contacts.utils.Common.hasItBeen;
 
 import android.content.Context;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 
 import java.util.List;
 
@@ -16,7 +16,7 @@ public class DeleteTemporaryContacts implements ContactsHouseKeepingAction{
 
     @Override
     public void perform(List<Contact> contacts, Context context) {
-        U.forEach(ContactsDataStore.getTemporaryContactDetails(),
+        Common.forEach(ContactsDataStore.getTemporaryContactDetails(),
             tempContactDetails -> {
                 if(tempContactDetails.contact == null) {
                     tempContactDetails.delete();

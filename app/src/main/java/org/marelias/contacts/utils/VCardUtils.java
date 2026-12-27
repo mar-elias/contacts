@@ -11,7 +11,7 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.core.util.Pair;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -116,17 +116,16 @@ public class VCardUtils {
 
     private static <T extends TextProperty> List<T> getExtraVCardTextProperties(VCard primaryVCard, VCard secondaryVCard, Class<T> propertyClass) {
         List<T> propertiesInPrimaryVCardCard = primaryVCard.getProperties(propertyClass);
-        List<String> propertiesInPrimaryVCardAsStrings = U.map(propertiesInPrimaryVCardCard, SimpleProperty::getValue);
-        return U.chain(secondaryVCard.getProperties(propertyClass))
-            .reject(property -> propertiesInPrimaryVCardAsStrings.contains(property.getValue()))
-            .value();
+        List<String> propertiesInPrimaryVCardAsStrings = Common.map(propertiesInPrimaryVCardCard, SimpleProperty::getValue);
+        return Common.reject(
+            secondaryVCard.getProperties(propertyClass),
+            property -> propertiesInPrimaryVCardAsStrings.contains(property.getValue())
+        );
     }
 
     private static <T extends VCardProperty> List<T> getExtraVCardProperties(VCard primaryVCard, VCard secondaryVCard, Class<T> propertyClass) {
         List<T> propertiesInPrimaryVCardCard = primaryVCard.getProperties(propertyClass);
-        return U.chain(secondaryVCard.getProperties(propertyClass))
-            .reject(propertiesInPrimaryVCardCard::contains)
-            .value();
+        return Common.reject(secondaryVCard.getProperties(propertyClass), propertiesInPrimaryVCardCard::contains);
     }
 
     @NonNull
@@ -190,7 +189,7 @@ public class VCardUtils {
     }
 
     public static void markPrimaryPhoneNumberInVCard(String primaryPhoneNumber, Contact contact, VCard vcard) {
-        U.forEach(vcard.getTelephoneNumbers(),
+        Common.forEach(vcard.getTelephoneNumbers(),
             telephoneNumber -> {
                 if (primaryPhoneNumber.equals(telephoneNumber.getText()))
                     telephoneNumber.setPref(PRIMARY_PHONE_NUMBER_PREF);

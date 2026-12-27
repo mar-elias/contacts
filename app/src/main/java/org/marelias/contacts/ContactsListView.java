@@ -17,8 +17,9 @@ import android.view.View;
 import android.widget.HeaderViewListAdapter;
 import android.widget.ListView;
 
-import com.github.underscore.Supplier;
-import com.github.underscore.U;
+import java.util.function.Supplier;
+
+import org.marelias.contacts.utils.Common;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -154,10 +155,10 @@ public class ContactsListView extends ListView implements DataStoreChangeListene
     }
 
     private void moveFavoritesToTop() {
-        List<Contact> tempContacts = U.copyOf(contacts);
+        List<Contact> tempContacts = Common.copyOf(contacts);
         List<Contact> favorites = ContactsDataStore.getFavorites();
         Collections.sort(favorites, getContactComparatorBasedOnName(context));
-        U.forEach(favorites, tempContacts::remove);
+        Common.forEach(favorites, tempContacts::remove);
         tempContacts.addAll(0, favorites);
         contacts = tempContacts;
     }

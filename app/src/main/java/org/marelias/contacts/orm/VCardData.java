@@ -6,8 +6,9 @@ import android.content.Context;
 
 import androidx.annotation.Nullable;
 
-import com.github.underscore.U;
 import com.orm.SugarRecord;
+
+import org.marelias.contacts.utils.Common;
 
 import ezvcard.VCard;
 import org.marelias.contacts.utils.VCardUtils;
@@ -50,7 +51,7 @@ public class VCardData extends SugarRecord {
 
     @Nullable
     public static VCardData getVCardData(long contactId) {
-        return U.firstOrNull(find(VCardData.class, "contact = ?", "" + contactId));
+        return Common.firstOrNull(find(VCardData.class, "contact = ?", "" + contactId));
     }
 
     public static void updateVCardData(VCard vCard, long contactId, Context context) {

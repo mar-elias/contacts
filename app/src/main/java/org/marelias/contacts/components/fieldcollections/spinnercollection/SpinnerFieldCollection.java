@@ -10,7 +10,7 @@ import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.View;
 
-import com.github.underscore.U;
+import org.marelias.contacts.utils.Common;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -56,9 +56,10 @@ public class SpinnerFieldCollection extends InputFieldCollection<SpinnerFieldHol
     public List<String> getValues() {
         int childCount = fieldViewHoldersList.size();
         if (childCount == 0) return Collections.emptyList();
-        return U.chain(mapIndexes(childCount, index -> fieldViewHoldersList.get(index).getValue()))
-            .reject(TextUtils::isEmpty)
-            .value();
+        return Common.reject(
+            mapIndexes(childCount, index -> fieldViewHoldersList.get(index).getValue()),
+            TextUtils::isEmpty
+        );
     }
 
     public void set(List<String> options) {
@@ -66,7 +67,7 @@ public class SpinnerFieldCollection extends InputFieldCollection<SpinnerFieldHol
     }
 
     public void addFields(List<String> values) {
-        U.forEach(values, this::addOneMoreView);
+        Common.forEach(values, this::addOneMoreView);
     }
 
     public void addOneMoreView(String value) {

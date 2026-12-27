@@ -26,8 +26,6 @@ import android.widget.Filter;
 import android.widget.ListView;
 import android.widget.RelativeLayout;
 
-import com.github.underscore.lodash.U;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -71,7 +69,7 @@ public abstract class ContactChooserActivityBase extends AppBaseActivity {
             @Override
             public long[] getCheckedItemIds() {
                 return toPrimitiveLongs(
-                    U.map(new ArrayList<>(selectedContactsSet), contact -> contact.id)
+                    Common.map(new ArrayList<>(selectedContactsSet), contact -> contact.id)
                 );
             }
 

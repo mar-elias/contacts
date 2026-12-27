@@ -30,9 +30,6 @@
 # Ensures entities remain un-obfuscated so table and columns are named correctly
 -keep class org.marelias.contacts.orm.** { *; }
 
-#lodash
--dontwarn com.github.underscore.lodash.*
-
 ##okhttp starts
 # JSR 305 annotations are for embedding nullability information.
 -dontwarn javax.annotation.**

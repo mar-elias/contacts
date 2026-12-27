@@ -55,8 +55,9 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceGroup;
 
-import com.github.underscore.Supplier;
-import com.github.underscore.U;
+import java.util.function.Supplier;
+
+import org.marelias.contacts.utils.Common;
 
 import java.util.Arrays;
 import java.util.HashMap;
@@ -132,7 +133,7 @@ public class PreferencesActivity extends AppBaseActivity {
         private void initExportPreferences() {
             Preference autoExport = ((PreferenceCategory) getPreferenceScreen().findPreference(EXPORT_PREF_GROUP)).findPreference(EXPORT_CONTACTS_EVERY_WEEK_SHARED_PREF_KEY);
             autoExport.setOnPreferenceChangeListener((preference, enable) -> {
-                if(U.isEqual(false, enable)) return true; // we let user disable the auto export, no questions asked
+                if(Boolean.FALSE.equals(enable)) return true; // we let user disable the auto export, no questions asked
                 if (hasExportLocation(getContext())) return true;
                 Toast.makeText(getContext(), R.string.choose_create_export_location, LENGTH_SHORT).show();
                 return false;
@@ -157,7 +158,7 @@ public class PreferencesActivity extends AppBaseActivity {
         }
 
         private boolean hasNoPreferredSim() {
-            return U.contains(Arrays.asList(DEFAULT_SIM_SELECTION_SYSTEM_DEFAULT, DEFAULT_SIM_SELECTION_ALWAYS_ASK), getPreferredSim(getContext()));
+            return Arrays.asList(DEFAULT_SIM_SELECTION_SYSTEM_DEFAULT, DEFAULT_SIM_SELECTION_ALWAYS_ASK).contains(getPreferredSim(getContext()));
         }
 
         private void addSimPreference() {
@@ -188,7 +189,7 @@ public class PreferencesActivity extends AppBaseActivity {
 
         private void handlePreferenceUpdates() {
             HashMap<String, Preference.OnPreferenceChangeListener> onPreferenceChangeHandlersMap = getIndividualPreferenceHandlersMap();
-            U.forEach(onPreferenceChangeHandlersMap.keySet(),
+            Common.forEach(onPreferenceChangeHandlersMap.keySet(),
                 preferenceKey -> findPreference(preferenceKey)
                     .setOnPreferenceChangeListener(
                         onPreferenceChangeHandlersMap.get(preferenceKey)

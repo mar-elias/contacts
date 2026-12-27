@@ -67,8 +67,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import androidx.documentfile.provider.DocumentFile;
 
-import com.github.underscore.Consumer;
-import com.github.underscore.U;
+import java.util.function.Consumer;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -279,10 +278,7 @@ public class AndroidUtils {
     }
 
     public static Intent getIntentToMessage(Collection<String> numbers) {
-        String numbersSeperatedBySemiColon = U.chain(numbers)
-            .reject(TextUtils::isEmpty)
-            .join(";")
-            .item();
+        String numbersSeperatedBySemiColon = Common.join(Common.reject(numbers, TextUtils::isEmpty), ";");
         return new Intent(ACTION_VIEW, Uri.parse("sms:" + numbersSeperatedBySemiColon)).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 

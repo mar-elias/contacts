@@ -24,8 +24,9 @@ import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.github.underscore.Function;
-import com.github.underscore.U;
+import java.util.function.Function;
+
+import org.marelias.contacts.utils.Common;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -141,7 +142,7 @@ public class ContactsDataStore {
     }
 
     public static Contact cautiouslyGetContactFromDatabase(long contactId) throws Exception {
-        return U.checkNotNull(ContactsDBHelper.getContact(contactId));
+        return Common.checkNotNull(ContactsDBHelper.getContact(contactId));
     }
 
     public static Contact getContactWithId(long contactId) {
@@ -183,7 +184,7 @@ public class ContactsDataStore {
         if (dataChangeListeners.isEmpty() || pauseUpdates)
             return;
         synchronized (dataChangeListeners) {
-            U.forEach(dataChangeListeners, listener -> {
+            Common.forEach(dataChangeListeners, listener -> {
                 if (listener == null) return;
                 if (type == ADDITION)
                     listener.onAdd(contact);
@@ -217,7 +218,7 @@ public class ContactsDataStore {
 
     public static void writePinyinToDb(Context context) {
         List<org.marelias.contacts.orm.Contact> dbContacts = org.marelias.contacts.orm.Contact.listAll(org.marelias.contacts.orm.Contact.class);
-        U.forEach(dbContacts, dbContact -> {
+        Common.forEach(dbContacts, dbContact -> {
             dbContact.pinyinName = dbContact.getFullName();
             dbContact.save();
         });
@@ -225,11 +226,13 @@ public class ContactsDataStore {
     }
 
     public static void updateFavoritesList() {
-        favorites = U.chain(Favorite.listAll(Favorite.class))
-            .map(favoriteFromDB -> favoriteFromDB.contact.getId())
-            .map(ContactsDataStore::getContactWithId)
-            .filterFalse(U::isNull)
-            .value();
+        favorites = Common.reject(
+            Common.map(
+                Common.map(Favorite.listAll(Favorite.class), favoriteFromDB -> favoriteFromDB.contact.getId()),
+                ContactsDataStore::getContactWithId
+            ),
+            Common::isNull
+        );
     }
 
     public static List<Contact> getFavorites() {

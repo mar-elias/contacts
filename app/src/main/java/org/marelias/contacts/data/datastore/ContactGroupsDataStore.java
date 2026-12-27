@@ -10,7 +10,7 @@ import static org.marelias.contacts.utils.VCardUtils.writeVCardToString;
 import android.content.Context;
 import android.widget.Toast;
 
-import com.github.underscore.lodash.U;
+import org.marelias.contacts.utils.Common;
 
 import org.jetbrains.annotations.Nullable;
 
@@ -38,10 +38,11 @@ public class ContactGroupsDataStore {
         List<Contact> allContacts = getAllContactsSync();
         groupsMap = new HashMap<>();
         for (Contact contact : allContacts) {
-            U.chain(contact.getGroupNames())
-                .map(groupName -> getOrDefault(groupsMap, groupName, new ContactGroup(groupName)))
-                .map(group -> group.addContact(contact))
-                .forEach(group -> groupsMap.put(group.getName(), group));
+            Common.forEach(contact.getGroupNames(), groupName -> {
+                ContactGroup group = getOrDefault(groupsMap, groupName, new ContactGroup(groupName));
+                group.addContact(contact);
+                groupsMap.put(group.getName(), group);
+            });
         }
         computed = true;
         init = true;
@@ -53,10 +54,7 @@ public class ContactGroupsDataStore {
     }
 
     public static List<ContactGroup> getGroupsOf(Contact contact) {
-        return U.chain(contact.getGroupNames())
-            .map(groupsMap::get)
-            .reject(U::isNull)
-            .value();
+        return Common.reject(Common.map(contact.getGroupNames(), groupsMap::get), Common::isNull);
     }
 
     public static void initInCaseHasNot() {
@@ -77,14 +75,14 @@ public class ContactGroupsDataStore {
 
     public static List<ContactGroup> getAllGroups() {
         // don't remove sorting from here, edit contact is relying on this sort
-        return U.sortBy(groupsMap.values(), ContactGroup::getName);
+        return Common.sortBy(groupsMap.values(), ContactGroup::getName);
     }
 
 
     public static void createNewGroup(List<Contact> contacts, String groupName) {
         ContactGroup newContactGroup = new ContactGroup(groupName);
         groupsMap.put(groupName, newContactGroup);
-        U.forEach(contacts, contact -> addContactToGroup(newContactGroup, contact));
+        Common.forEach(contacts, contact -> addContactToGroup(newContactGroup, contact));
     }
 
     public static void updateGroup(List<Contact> newContacts, String newGroupName, ContactGroup group) {
@@ -95,14 +93,15 @@ public class ContactGroupsDataStore {
             List<Contact> allContacts = ContactsDataStore.getAllContactsSync();
 
             // Find all contacts that have the old group name and remove it
-            U.chain(allContacts)
-                .filter(contact -> contact.getGroupNames().contains(oldGroupName))
-                .forEach(contact -> {
+            Common.forEach(
+                Common.filter(allContacts, contact -> contact.getGroupNames().contains(oldGroupName)),
+                contact -> {
                     // Remove the old group name from the contact
                     contact.removeGroup(oldGroupName);
                     updateContactTable(contact);
                     updateVCardTable(contact, contact.getGroupNames());
-                });
+                }
+            );
 
             // Remove old group from map
             groupsMap.remove(oldGroupName);
@@ -115,20 +114,19 @@ public class ContactGroupsDataStore {
             computeGroupsAsync();
             return;
         }
-        Collection<Contact> removedContacts = U.reject(group.contacts, newContacts::contains);
-        U.forEach(removedContacts, removedContact -> removeContactFromGroup(group, removedContact));
+        Collection<Contact> removedContacts = Common.reject(group.contacts, newContacts::contains);
+        Common.forEach(removedContacts, removedContact -> removeContactFromGroup(group, removedContact));
 
         //removing based on group name hence it should happen first
         group.updateName(newGroupName);
 
-        Collection<Contact> onlyNewContacts = U.reject(newContacts, group.contacts::contains);
-        U.forEach(onlyNewContacts, newContact -> addContactToGroup(group, newContact));
+        Collection<Contact> onlyNewContacts = Common.reject(newContacts, group.contacts::contains);
+        Common.forEach(onlyNewContacts, newContact -> addContactToGroup(group, newContact));
     }
 
     private static void destroyGroup(ContactGroup group) {
         //new array list coz of concurrent modification of same array group.contacts
-        U.chain(group.contacts)
-            .forEach(contact -> removeContactFromGroup(group, contact));
+        Common.forEach(new ArrayList<>(group.contacts), contact -> removeContactFromGroup(group, contact));
         groupsMap.remove(group.getName());
     }
 
@@ -171,14 +169,12 @@ public class ContactGroupsDataStore {
     }
 
     public static void handleContactDeletion(Contact contact) {
-        U.chain(groupsMap.values())
-            .map(group -> group.contacts)
-            .forEach(contactsList -> contactsList.remove(contact));
+        Common.forEach(groupsMap.values(), group -> group.contacts.remove(contact));
     }
 
     public static void handleContactUpdate(Contact contact) {
         List<String> newGroupAssociations = contact.getGroupNames();
-        U.forEach(groupsMap.values(), group -> {
+        Common.forEach(groupsMap.values(), group -> {
             if (newGroupAssociations.contains(group.getName())) {
                 group.removeContact(contact);
                 group.addContact(contact);
@@ -189,13 +185,14 @@ public class ContactGroupsDataStore {
     public static void handleNewContactAddition(Contact contact) {
         List<String> groupAssociations = contact.getGroupNames();
         if (groupAssociations.isEmpty()) return;
-        U.chain(groupsMap.values())
-            .filter(group -> groupAssociations.contains(group.getName()))
-            .forEach(group -> group.addContact(contact));
+        Common.forEach(
+            Common.filter(groupsMap.values(), group -> groupAssociations.contains(group.getName())),
+            group -> group.addContact(contact)
+        );
     }
 
     public static void PROCESS_INTENSIVE_delete(ContactGroup selectedGroup, Context context) {
-        U.forEach(new ArrayList<>(selectedGroup.contacts), contact -> removeContactFromGroup(selectedGroup, contact));
+        Common.forEach(new ArrayList<>(selectedGroup.contacts), contact -> removeContactFromGroup(selectedGroup, contact));
         groupsMap.remove(selectedGroup.getName());
         toastFromNonUIThread(R.string.group_deleted, Toast.LENGTH_SHORT, context);
     }
