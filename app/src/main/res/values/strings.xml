@@ -152,6 +152,7 @@
     <string name="sort_by_group">Group</string>
     <string name="website">Website</string>
     <string name="date_of_birth">Date of birth</string>
+    <string name="creation_date">Created: %1$s</string>
     <string name="clear_date_of_birth">Clear date of birth</string>
     <string name="invalid_url">Invalid url</string>
     <string name="cancel">Cancel</string>

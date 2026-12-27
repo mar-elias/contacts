@@ -41,6 +41,7 @@ public class VCardUtils {
 
     private static String noNameString;
     public static final String X_FAVORITE_EXTENDED_VCARD_PROPERTY = "X-FAVORITE";
+    public static final String X_CREATED_EXTENDED_VCARD_PROPERTY = "X-CREATED";
 
 
     @NonNull
@@ -106,6 +107,10 @@ public class VCardUtils {
         mergedCard.setStructuredName(finalName);
         Uid uid = primaryVCard.getUid();
         setUidIfNotPresent(mergedCard, uid == null ? UUID.randomUUID().toString() : uid.toString());
+        if (getCreatedAtMillis(mergedCard) == null) {
+            Long createdAtMillis = getCreatedAtMillis(secondaryVcard);
+            if (createdAtMillis != null) setCreatedAtMillis(mergedCard, createdAtMillis);
+        }
         return mergedCard;
     }
 
@@ -196,6 +201,34 @@ public class VCardUtils {
     public static boolean isFavorite(VCard vcard) {
         RawProperty isFavoriteVcardProperty = vcard.getExtendedProperty(X_FAVORITE_EXTENDED_VCARD_PROPERTY);
         return isFavoriteVcardProperty != null && isFavoriteVcardProperty.getValue().equals(String.valueOf(true));
+    }
+
+    public static Long getCreatedAtMillis(VCard vcard) {
+        if (vcard == null) return null;
+        RawProperty createdProperty = vcard.getExtendedProperty(X_CREATED_EXTENDED_VCARD_PROPERTY);
+        if (createdProperty == null) return null;
+        return parseCreatedAtMillis(createdProperty.getValue());
+    }
+
+    public static Long parseCreatedAtMillis(String createdAt) {
+        if (createdAt == null) return null;
+        String trimmed = createdAt.trim();
+        if (trimmed.isEmpty()) return null;
+        try {
+            return Long.parseLong(trimmed);
+        } catch (NumberFormatException ignored) {
+            return null;
+        }
+    }
+
+    public static void setCreatedAtMillis(VCard vcard, long createdAtMillis) {
+        if (vcard == null) return;
+        vcard.setExtendedProperty(X_CREATED_EXTENDED_VCARD_PROPERTY, String.valueOf(createdAtMillis));
+    }
+
+    public static long resolveCreatedAtMillis(VCard vcard) {
+        Long createdAtMillis = getCreatedAtMillis(vcard);
+        return createdAtMillis == null ? System.currentTimeMillis() : createdAtMillis;
     }
 
     public static List<String> getCategories(VCard vcard) {

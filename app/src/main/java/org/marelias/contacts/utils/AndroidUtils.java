@@ -582,6 +582,10 @@ public class AndroidUtils {
         return SimpleDateFormat.getDateInstance().format(date);
     }
 
+    public static String getFormattedDateTime(Date date) {
+        return SimpleDateFormat.getDateTimeInstance().format(date);
+    }
+
     public static void openMap(String address, Context context) {
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setData(Uri.parse(MAP_LOCATION_URI + Uri.encode(address)));

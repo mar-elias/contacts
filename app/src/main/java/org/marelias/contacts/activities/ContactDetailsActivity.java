@@ -8,6 +8,7 @@ import static org.marelias.contacts.data.datastore.ContactsDataStore.isFavorite;
 import static org.marelias.contacts.data.datastore.ContactsDataStore.removeFavorite;
 import static org.marelias.contacts.utils.AndroidUtils.copyToClipboard;
 import static org.marelias.contacts.utils.AndroidUtils.getFormattedDate;
+import static org.marelias.contacts.utils.AndroidUtils.getFormattedDateTime;
 import static org.marelias.contacts.utils.AndroidUtils.getIntentToAddFullDayEventOnCalendar;
 import static org.marelias.contacts.utils.AndroidUtils.getMenuItemClickHandlerFor;
 import static org.marelias.contacts.utils.AndroidUtils.openMap;
@@ -33,6 +34,7 @@ import android.widget.Toast;
 import org.marelias.contacts.utils.Common;
 
 import java.io.IOException;
+import java.util.Date;
 import java.util.List;
 
 import ezvcard.VCard;
@@ -134,13 +136,27 @@ public class ContactDetailsActivity extends AppBaseActivity {
         emailAddressLinearLayout = findViewById(R.id.email_address_list);
         addressLinearLayout = findViewById(R.id.address_list);
         layoutInflater = getLayoutInflater();
-        if (vcard == null) return;
-        fillPhoneNumbers();
-        fillEmailAddress();
-        fillNotes();
-        fillDateOfBirth();
-        fillWebsite();
-        fillGroups();
+        if (vcard != null) {
+            fillPhoneNumbers();
+            fillEmailAddress();
+            fillNotes();
+            fillDateOfBirth();
+            fillWebsite();
+            fillGroups();
+        }
+        fillCreationDate();
+    }
+
+    private void fillCreationDate() {
+        AppCompatTextView creationDateTextView = findViewById(R.id.creation_date);
+        Long createdAtMillis = VCardUtils.parseCreatedAtMillis(contact.createdAt);
+        if (createdAtMillis == null) createdAtMillis = VCardUtils.getCreatedAtMillis(vcard);
+        if (createdAtMillis == null) {
+            creationDateTextView.setVisibility(GONE);
+            return;
+        }
+        creationDateTextView.setText(getString(R.string.creation_date, getFormattedDateTime(new Date(createdAtMillis))));
+        creationDateTextView.setVisibility(VISIBLE);
     }
 
     private void fillGroups() {

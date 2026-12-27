@@ -214,6 +214,20 @@
                 </LinearLayout>
 
             </androidx.cardview.widget.CardView>
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/creation_date"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="8dp"
+                android:gravity="center"
+                android:textAppearance="@style/TextAppearance.AppCompat.Caption"
+                android:textColor="?android:textColorSecondary"
+                android:visibility="gone" />
+
             <!--adding this 5dp height view to show end of card. Else it wasn't visible-->
             <View
                 android:layout_width="match_parent"

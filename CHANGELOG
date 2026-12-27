@@ -1,15 +1,14 @@
-# v1.5.1
+# v1.5:
 - make the bar on top a bottom bar, put groups button in it
+- Add creation date to each contact (should be visible)
 
-# v1.4.0
+# v1.4
 - Add sorting option (name/date/group)
 - Auto sort contact on add and modify
 
-# v1.3.2:
+# v1.3
 - Removed unneeded actions when clicking on a contact detail
 - Removed unused Address field
-
-# v1.3.1:
 - Hide seldom used buttons
 - Fix title of add group window
 - Add option to main menu to sort contacts by name
@@ -18,21 +17,17 @@
 - Make groups unclickable in the contacts edit screen
 - Change ordering of contact details
 - Add border to groups wheel
-
-# v1.3.0:
 - Add version to exported vcf file
 - Add birthday notifications, should display a banner inside the app.
 - Add list of all birthdays
 
-# v1.2.0:
+# v1.2:
 - remove hidden options from groups screen
 - Add goups icon next to contact which has already been added to a group
 - Sort contacts by mod date
 
-# v1.1.0
+# v1.1:
 - Increase icon sizes
-
-# Earlier versions:
 - put groups button on top (remove it from inside '...' list)
 - Remove floating button
 - verify the cursor commit (removed, does not actually delete groups)

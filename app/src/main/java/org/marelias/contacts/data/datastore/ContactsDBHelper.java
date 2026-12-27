@@ -10,9 +10,13 @@ import static org.marelias.contacts.orm.VCardData.updateVCardData;
 import static org.marelias.contacts.utils.DomainUtils.getSearchablePhoneNumber;
 import static org.marelias.contacts.utils.DomainUtils.matchesNumber;
 import static org.marelias.contacts.utils.VCardUtils.getCategories;
+import static org.marelias.contacts.utils.VCardUtils.getCreatedAtMillis;
 import static org.marelias.contacts.utils.VCardUtils.getMobileNumber;
 import static org.marelias.contacts.utils.VCardUtils.getNameFromVCard;
 import static org.marelias.contacts.utils.VCardUtils.isFavorite;
+import static org.marelias.contacts.utils.VCardUtils.parseCreatedAtMillis;
+import static org.marelias.contacts.utils.VCardUtils.resolveCreatedAtMillis;
+import static org.marelias.contacts.utils.VCardUtils.setCreatedAtMillis;
 
 import android.content.Context;
 
@@ -21,6 +25,7 @@ import androidx.core.util.Pair;
 
 import org.marelias.contacts.utils.Common;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -99,6 +104,7 @@ public class ContactsDBHelper {
         dbContact.lastName = nameFromVCard.second;
         dbContact.groups = getGroupsNamesCSVString(getCategories(vCard));
         dbContact.pinyinName = dbContact.getFullName();
+        ensureCreatedAt(dbContact, vCard);
         dbContact.save();
         replacePhoneNumbersInDB(dbContact, vCard);
         updateVCardData(vCard, dbContact.getId(), context);
@@ -148,6 +154,46 @@ public class ContactsDBHelper {
 
     public static VCardData getVCard(long contactId) {
         return VCardData.getVCardData(contactId);
+    }
+
+    static void ensureCreationDates() {
+        for (Contact dbContact : Contact.listAll(Contact.class)) {
+            VCardData vCardData = VCardData.getVCardData(dbContact.getId());
+            VCard vcard = parseStoredVCard(vCardData);
+            Long previousVCardCreatedAt = vcard == null ? null : getCreatedAtMillis(vcard);
+            boolean contactChanged = ensureCreatedAt(dbContact, vcard);
+            if (contactChanged) dbContact.save();
+            Long currentCreatedAt = parseCreatedAtMillis(dbContact.createdAt);
+            if (vcard != null && vCardData != null && currentCreatedAt != null
+                && (previousVCardCreatedAt == null || !previousVCardCreatedAt.equals(currentCreatedAt))) {
+                vCardData.vcardDataAsString = VCardUtils.writeVCardToString(vcard);
+                vCardData.save();
+            }
+        }
+    }
+
+    private static VCard parseStoredVCard(VCardData vCardData) {
+        if (vCardData == null || vCardData.vcardDataAsString == null) return null;
+        try {
+            return VCardUtils.getVCardFromString(vCardData.vcardDataAsString);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private static boolean ensureCreatedAt(Contact dbContact, VCard vcard) {
+        Long storedCreatedAt = parseCreatedAtMillis(dbContact.createdAt);
+        if (storedCreatedAt == null) {
+            storedCreatedAt = vcard == null ? null : getCreatedAtMillis(vcard);
+        }
+        if (storedCreatedAt == null) {
+            storedCreatedAt = System.currentTimeMillis();
+        }
+        boolean changed = dbContact.createdAt == null || !String.valueOf(storedCreatedAt).equals(dbContact.createdAt);
+        dbContact.createdAt = String.valueOf(storedCreatedAt);
+        if (vcard != null) setCreatedAtMillis(vcard, storedCreatedAt);
+        return changed;
     }
 
     public static void deleteAllContactsAndRelatedStuff() {
@@ -213,6 +259,9 @@ public class ContactsDBHelper {
         Contact contact = new Contact(name.first, name.second);
         contact.groups = getGroupsNamesCSVString(getCategories(vcard));
         contact.pinyinName = contact.getFullName();
+        long createdAtMillis = resolveCreatedAtMillis(vcard);
+        contact.createdAt = String.valueOf(createdAtMillis);
+        setCreatedAtMillis(vcard, createdAtMillis);
         contact.save();
         return contact;
     }

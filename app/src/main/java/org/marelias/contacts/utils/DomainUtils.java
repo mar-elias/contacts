@@ -213,6 +213,7 @@ public class DomainUtils {
                 try {
                     VCard vcard = getVCardFromString(vCardData.vcardDataAsString);
                     VCardUtils.stripPhotos(vcard);
+                    stampCreationDateOnVCard(vcard, contact);
                     vCardWriter.write(vcard);
                 } catch (IOException e) {
                     e.printStackTrace();
@@ -232,7 +233,14 @@ public class DomainUtils {
         vcard.setStructuredName(structuredName);
         for (PhoneNumber phoneNumber : contact.phoneNumbers)
             vcard.addTelephoneNumber(phoneNumber.phoneNumber, TelephoneType.CELL);
+        stampCreationDateOnVCard(vcard, contact);
         vCardWriter.write(vcard);
+    }
+
+    private static void stampCreationDateOnVCard(VCard vcard, Contact contact) {
+        Long createdAtMillis = VCardUtils.parseCreatedAtMillis(contact.createdAt);
+        if (createdAtMillis == null) createdAtMillis = VCardUtils.getCreatedAtMillis(vcard);
+        if (createdAtMillis != null) VCardUtils.setCreatedAtMillis(vcard, createdAtMillis);
     }
 
     public static String getAllNumericPhoneNumber(String phoneNumber) {
@@ -437,8 +445,13 @@ public class DomainUtils {
     @NonNull
     public static Comparator<Contact> getContactComparatorBasedOnCreationDate() {
         return (contact1, contact2) -> {
-            // Lower IDs indicate older contacts (created earlier) in SugarRecord
-            // Sort in descending order (newest first) - recently added on top
+            Long createdAt1 = VCardUtils.parseCreatedAtMillis(contact1.createdAt);
+            Long createdAt2 = VCardUtils.parseCreatedAtMillis(contact2.createdAt);
+            if (createdAt1 != null && createdAt2 != null) {
+                int createdAtComparison = Long.compare(createdAt2, createdAt1);
+                if (createdAtComparison != 0) return createdAtComparison;
+            }
+            // Fall back to IDs when a creation date is missing. Lower IDs indicate older contacts.
             return Long.compare(contact2.id, contact1.id);
         };
     }

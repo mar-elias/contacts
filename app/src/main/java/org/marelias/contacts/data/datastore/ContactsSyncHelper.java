@@ -42,6 +42,9 @@ public class ContactsSyncHelper {
         dbContact.firstName = nameFromVCard.first;
         dbContact.lastName = nameFromVCard.second;
         dbContact.pinyinName = dbContact.getFullName();
+        Long createdAtMillis = VCardUtils.parseCreatedAtMillis(dbContact.createdAt);
+        if (createdAtMillis == null) createdAtMillis = VCardUtils.getCreatedAtMillis(vCardInDb);
+        if (createdAtMillis != null) VCardUtils.setCreatedAtMillis(mergedCard, createdAtMillis);
         dbContact.save();
         replacePhoneNumbersInDB(dbContact, hrefEtagAndVCard.z);
         vCardData.vcardDataAsString = writeVCardToString(mergedCard);

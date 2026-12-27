@@ -266,7 +266,15 @@ public class EditContactActivity extends AppBaseActivity {
         updateWebsiteFromFields(vcard);
         addDateOfBirthFromFieldsToNewVCard(vcard);
         addGroupsToNewVCard(vcard);
+        preserveCreationDateOnVCard(vcard);
         return vcard;
+    }
+
+    private void preserveCreationDateOnVCard(VCard vcard) {
+        if (addingNewContact || contact == null) return;
+        Long createdAtMillis = VCardUtils.parseCreatedAtMillis(contact.createdAt);
+        if (createdAtMillis == null) createdAtMillis = VCardUtils.getCreatedAtMillis(vcardBeforeEdit);
+        if (createdAtMillis != null) VCardUtils.setCreatedAtMillis(vcard, createdAtMillis);
     }
 
     private VCard copyExistingVCard() {

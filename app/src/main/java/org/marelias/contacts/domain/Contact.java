@@ -36,6 +36,7 @@ public class Contact implements Serializable {
     public String t9Text;
     public String textSearchTarget;
     public String groups;
+    public String createdAt;
     public static final String GROUPS_SEPERATOR_CHAR = ",";
 
     private Contact(long id) {
@@ -96,12 +97,18 @@ public class Contact implements Serializable {
         return this;
     }
 
+    public Contact setCreatedAt(String createdAt) {
+        this.createdAt = createdAt;
+        return this;
+    }
+
     public static Contact createNewDomainContact(org.marelias.contacts.orm.Contact contact, List<PhoneNumber> dbPhoneNumbers) {
         List<PhoneNumber> safePhoneNumbersList = orderedPhoneNumbers(dbPhoneNumbers);
         return new org.marelias.contacts.domain.Contact(contact.getId(), contact.firstName,
             contact.lastName, safePhoneNumbersList, contact.lastAccessed,
             getPrimaryPhoneNumber(safePhoneNumbersList), contact.pinyinName)
-            .setGroups(contact.groups);
+            .setGroups(contact.groups)
+            .setCreatedAt(contact.createdAt);
     }
 
     private static List<PhoneNumber> orderedPhoneNumbers(List<PhoneNumber> dbPhoneNumbers) {

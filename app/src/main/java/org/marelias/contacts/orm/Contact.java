@@ -19,6 +19,8 @@ public class Contact extends SugarRecord implements Serializable {
 
     public String pinyinName;
 
+    public String createdAt;
+
     public Contact() {
         super();
     }

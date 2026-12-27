@@ -4,9 +4,6 @@ Privacy to your contacts.
 # About
 This app saves contacts in its own database seperate from android contacts. This way no other app would be able to access contacts. Can be used in place of your default phone(dialer) app. We can export / import contacts from Android contacts app into this app. Maintains call log as well coz Android call log app would not be able to show name of contact. Also shows the person name upon recieving call
 
-# TODO:
-- Add creation date to each contact (should be visible)
-
 # License:
 GPLv3. In addition to the following libraries ./app/build.gradle:
 - com.googlecode.ez-vcard:ez-vcard:0.11.2 (<a href="https://mvnrepository.com/artifact/com.googlecode.ez-vcard/ez-vcard">BSD</a>)

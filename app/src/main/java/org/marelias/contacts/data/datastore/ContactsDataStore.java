@@ -154,6 +154,7 @@ public class ContactsDataStore {
     private static void refreshStore() {
         if (currentState == LOADED) currentState = REFRESHING;
         stripStoredPhotosIfNeeded();
+        ContactsDBHelper.ensureCreationDates();
         contacts = ContactsDBHelper.getAllContactsFromDB();
         currentState = LOADED;
         ContactGroupsDataStore.initInCaseHasNot();
