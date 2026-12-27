@@ -38,6 +38,7 @@ import org.marelias.contacts.ContactsListViewAdapter;
 import org.marelias.contacts.R;
 import org.marelias.contacts.actions.DefaultContactsListActions;
 import org.marelias.contacts.data.datastore.ContactGroupsDataStore;
+import org.marelias.contacts.data.datastore.ContactsDataStore;
 import org.marelias.contacts.domain.Contact;
 import org.marelias.contacts.domain.ContactGroup;
 
@@ -112,7 +113,7 @@ public class GroupsActivity extends AppBaseActivity {
 
     private void showContactsListOfSelectedGroup(int selectedGroupIndex) {
         currentlySelectedGroupContactsSorted = new ArrayList<>(
-            sortContactsBasedOnName(allGroups.get(selectedGroupIndex).contacts, this)
+            sortContactsBasedOnName(getCurrentContactsForGroup(allGroups.get(selectedGroupIndex)), this)
         );// these will be used in search as well hence keeping them in member variable
         if (contactsListAdapter == null) setupContactsListAdapter();
 
@@ -135,6 +136,15 @@ public class GroupsActivity extends AppBaseActivity {
 
     private List<Contact> getCurrentGroupContacts() {
         return currentlySelectedGroupContactsSorted;
+    }
+
+    private List<Contact> getCurrentContactsForGroup(ContactGroup group) {
+        List<Contact> currentContacts = new ArrayList<>();
+        for (Contact member : group.contacts) {
+            Contact currentContact = ContactsDataStore.getContactWithId(member.id);
+            currentContacts.add(currentContact == null ? member : currentContact);
+        }
+        return currentContacts;
     }
 
     private void refreshGroupNamesSpinnerData(int selectedGroupIndex) {

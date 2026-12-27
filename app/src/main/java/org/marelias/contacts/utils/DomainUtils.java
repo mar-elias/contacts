@@ -164,7 +164,7 @@ public class DomainUtils {
             throw new Exception("Valid export location not set");
         }
 
-        byte[] plainTextExportBytes = getVCFExportBytes(ContactsDataStore.getAllContacts(), ContactsDataStore.getFavorites());
+        byte[] plainTextExportBytes = getVCFExportBytes(ContactsDataStore.getAllContactsSync(), ContactsDataStore.getFavorites());
         SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yy-MM-dd HH-mm-ss");
 //        if (hasEncryptingContactsKey(context))
 //            exportAsEncryptedZip(context, plainTextExportBytes, simpleDateFormat);

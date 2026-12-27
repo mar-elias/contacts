@@ -5,7 +5,6 @@ import static org.marelias.contacts.data.datastore.ContactGroupsDataStore.invali
 import android.content.Context;
 import android.net.Uri;
 import android.os.AsyncTask;
-import androidx.annotation.NonNull;
 import androidx.core.util.Pair;
 import android.widget.Toast;
 
@@ -22,7 +21,6 @@ import org.marelias.contacts.R;
 import org.marelias.contacts.utils.AndroidUtils;
 import org.marelias.contacts.utils.CrashUtils;
 import org.marelias.contacts.utils.VCardUtils;
-//import org.marelias.contacts.utils.ZipUtils;
 
 public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VCard, Throwable>>> {
     private final String PROGRESS_TOTAL_NUMBER_OF_VCARDS = "total_vcards";
@@ -45,8 +43,6 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
         List<Pair<VCard, Throwable>> vcardsAndTheirExceptions = new ArrayList<>();
         try {
             InputStream vcardInputStream = contextWeakReference.get().getContentResolver().openInputStream(fileUri);
-//            if (fileUri.toString().endsWith(".zip"))
-//                vcardInputStream = getPlainTextInputStreamFromZip(vcardInputStream);
             List<VCard> vCards = Ezvcard.parse(vcardInputStream).all();
             publishProgress(PROGRESS_TOTAL_NUMBER_OF_VCARDS, vCards.size());
             int numberOfvCardsImported = 0, numberOfCardsIgnored = 0;
@@ -70,13 +66,7 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
             markImportFailed(e, R.string.error_while_parsing_vcard_file);
         } catch (IOException e) {
             markImportFailed(e, R.string.error_while_parsing_vcard_file);
-        }
-//        catch (NoPasswordFoundException e) {
-//            e.printStackTrace();
-//            AndroidUtils.toastFromNonUIThread(R.string.set_password_before_import, Toast.LENGTH_LONG, contextWeakReference.get());
-//            vcardsAndTheirExceptions.add(new Pair<>(null, e));
-//        }
-        catch (Exception e) {
+        } catch (Exception e) {
             markImportFailed(e, R.string.unexpected_error_happened);
         } finally {
             if (updatesPaused) {
@@ -95,13 +85,6 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
         AndroidUtils.toastFromNonUIThread(messageRes, Toast.LENGTH_LONG, contextWeakReference.get());
         CrashUtils.reportError(e, contextWeakReference.get());
     }
-
-//    @NonNull
-//    private InputStream getPlainTextInputStreamFromZip(InputStream vcardInputStream) throws Exception {
-//        if (!hasEncryptingContactsKey(contextWeakReference.get()))
-//            throw new NoPasswordFoundException();
-//        return ZipUtils.getPlainTextInputStreamFromZip(getEncryptingContactsKey(contextWeakReference.get()), vcardInputStream);
-//    }
 
     private boolean processVCard(VCard vcard) {
         try {

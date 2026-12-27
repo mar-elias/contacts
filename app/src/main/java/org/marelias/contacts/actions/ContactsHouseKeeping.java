@@ -8,7 +8,6 @@ import java.util.List;
 
 import org.marelias.contacts.data.datastore.ContactsDataStore;
 import org.marelias.contacts.domain.Contact;
-import org.marelias.contacts.interfaces.SampleDataStoreChangeListener;
 
 public class ContactsHouseKeeping {
     private Context context;
@@ -18,15 +17,10 @@ public class ContactsHouseKeeping {
     }
 
     public void start() {
-        if (ContactsDataStore.getAllContacts().isEmpty())//loading contacts meanwhile
-            ContactsDataStore.addDataChangeListener(new SampleDataStoreChangeListener<Contact>() {
-                @Override
-                public void onStoreRefreshed() {
-                    if (!ContactsDataStore.getAllContacts().isEmpty())
-                        processAsync(() -> performHouseKeeping(ContactsDataStore.getAllContacts()));
-                    ContactsDataStore.removeDataChangeListener(this);
-                }
-            });
+        processAsync(() -> {
+            List<Contact> allContacts = ContactsDataStore.getAllContactsSync();
+            performHouseKeeping(allContacts);
+        });
     }
 
     private void performHouseKeeping(List<Contact> allContacts) {

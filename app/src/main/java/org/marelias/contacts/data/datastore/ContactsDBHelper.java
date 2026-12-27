@@ -78,9 +78,11 @@ public class ContactsDBHelper {
         String searchablePhoneNumber = getSearchablePhoneNumber(phoneNumber);
         if (isEmpty(searchablePhoneNumber)) return null;
         List<PhoneNumber> matchingPhoneNumbers = getMatchingNumbers(searchablePhoneNumber);
-        if (matchingPhoneNumbers.isEmpty()) return null;
-        String searchableDBMatch = getSearchablePhoneNumber(matchingPhoneNumbers.get(0).phoneNumber);
-        if(matchesNumber(searchablePhoneNumber, searchableDBMatch)) return matchingPhoneNumbers.get(0).contact;
+        for (PhoneNumber matchingPhoneNumber : matchingPhoneNumbers) {
+            if (matchingPhoneNumber == null || matchingPhoneNumber.contact == null) continue;
+            String searchableDBMatch = getSearchablePhoneNumber(matchingPhoneNumber.phoneNumber);
+            if (matchesNumber(searchablePhoneNumber, searchableDBMatch)) return matchingPhoneNumber.contact;
+        }
         return null;
     }
 

@@ -84,9 +84,10 @@ public class PhoneStateReceiver extends BroadcastReceiver {
     private void notifyAboutMissedCall(Context context) {
         if (callingContact == null) return; //#98 issue with marshmallow.
 
-        PendingIntent pendingIntentToLaunchApp = PendingIntent.getActivity(context, 0, new Intent(context, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        PendingIntent pendingIntentToCall = PendingIntent.getActivity(context, 0, AndroidUtils.getIntentToCall(incomingNumber, context), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        PendingIntent pendingIntentToMessage = PendingIntent.getActivity(context, 0, AndroidUtils.getIntentToMessage(incomingNumber), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        int missedCallRequestCodeBase = incomingNumber == null ? 0 : incomingNumber.hashCode();
+        PendingIntent pendingIntentToLaunchApp = PendingIntent.getActivity(context, missedCallRequestCodeBase, new Intent(context, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent pendingIntentToCall = PendingIntent.getActivity(context, missedCallRequestCodeBase + 1, AndroidUtils.getIntentToCall(incomingNumber, context), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent pendingIntentToMessage = PendingIntent.getActivity(context, missedCallRequestCodeBase + 2, AndroidUtils.getIntentToMessage(incomingNumber), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if(callingContact.firstName.equals(context.getString(R.string.unknown)) && !shouldShowUnknownMissedCallNotification(context)) return;
         NotificationCompat.Builder mBuilder =
             new NotificationCompat.Builder(context, MISSED_CALLS_CHANEL_ID)
