@@ -7,14 +7,12 @@ import static org.marelias.contacts.utils.Common.getEmptyStringIfNull;
 import static org.marelias.contacts.utils.Common.getPartsThatAreNotPresentCaseInSensitive;
 
 import android.content.Context;
-import android.text.TextUtils;
 import androidx.annotation.NonNull;
 import androidx.core.util.Pair;
 
 import org.marelias.contacts.utils.Common;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -37,15 +35,12 @@ import ezvcard.property.Uid;
 import ezvcard.property.Url;
 import ezvcard.property.VCardProperty;
 import org.marelias.contacts.R;
-import org.marelias.contacts.domain.Contact;
 import org.marelias.contacts.orm.VCardData;
 
 public class VCardUtils {
 
     private static String noNameString;
     public static final String X_FAVORITE_EXTENDED_VCARD_PROPERTY = "X-FAVORITE";
-    public static final int PRIMARY_PHONE_NUMBER_PREF = 1;
-    public static final int NON_PRIMARY_PHONE_NUMBER_PREF = 3;
 
 
     @NonNull
@@ -147,17 +142,27 @@ public class VCardUtils {
     public static VCard getVCardFromString(String vcardAsString) throws IOException {
         VCard vcard = new VCardReader(vcardAsString).readNext();
         stripPhotos(vcard);
+        stripPhonePreferences(vcard);
         return vcard;
     }
 
     public static String writeVCardToString(VCard vcard) {
         stripPhotos(vcard);
+        stripPhonePreferences(vcard);
         return write(vcard).version(VCardVersion.V4_0).caretEncoding(true).go();
     }
 
     public static void stripPhotos(VCard vcard) {
         if (vcard == null) return;
         vcard.removeProperties(Photo.class);
+    }
+
+    public static void stripPhonePreferences(VCard vcard) {
+        if (vcard == null) return;
+        Common.forEach(vcard.getTelephoneNumbers(), telephone -> {
+            telephone.setPref(null);
+            telephone.removeParameter("PREF");
+        });
     }
 
     public static void stripPhotosFromStoredContacts() {
@@ -191,60 +196,6 @@ public class VCardUtils {
     public static boolean isFavorite(VCard vcard) {
         RawProperty isFavoriteVcardProperty = vcard.getExtendedProperty(X_FAVORITE_EXTENDED_VCARD_PROPERTY);
         return isFavoriteVcardProperty != null && isFavoriteVcardProperty.getValue().equals(String.valueOf(true));
-    }
-
-    public static void markPrimaryPhoneNumberInVCard(String primaryPhoneNumber, Contact contact, VCard vcard) {
-        Common.forEach(vcard.getTelephoneNumbers(),
-            telephoneNumber -> {
-                if (primaryPhoneNumber.equals(telephoneNumber.getText()))
-                    telephoneNumber.setPref(PRIMARY_PHONE_NUMBER_PREF);
-                else {
-                    telephoneNumber.setPref(null);
-                    telephoneNumber.removeParameter("PREF");
-                }
-            }
-        );
-    }
-
-    public static void markPrimaryPhoneNumberInVCard(String primaryPhoneNumber, Contact contact, String vcardData, Context context) {
-        try {
-            VCard vcard = getVCardFromString(vcardData);
-            markPrimaryPhoneNumberInVCard(primaryPhoneNumber, contact, vcard);
-            VCardData.updateVCardData(vcard, contact.id, context);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static boolean isPrimaryPhoneNumber(Telephone telephone) {
-        Integer telephonePref = telephone.getPref();
-        return telephonePref != null && telephone.getPref() == PRIMARY_PHONE_NUMBER_PREF;
-    }
-
-    /**
-     * Returns a new list with the first matching {@code primaryNumber} moved to the front.
-     * If none match, returns {@code telephones} unchanged.
-     */
-    public static List<Telephone> orderTelephonesWithPrimaryFirst(List<Telephone> telephones, String primaryNumber) {
-        if (telephones == null || telephones.isEmpty() || TextUtils.isEmpty(primaryNumber)) {
-            return telephones;
-        }
-        List<Telephone> primaryFirst = new ArrayList<>();
-        List<Telephone> others = new ArrayList<>();
-        boolean primaryPlaced = false;
-        for (Telephone t : telephones) {
-            if (!primaryPlaced && primaryNumber.equals(getMobileNumber(t))) {
-                primaryFirst.add(t);
-                primaryPlaced = true;
-            } else {
-                others.add(t);
-            }
-        }
-        if (primaryPlaced) {
-            primaryFirst.addAll(others);
-            return primaryFirst;
-        }
-        return telephones;
     }
 
     public static List<String> getCategories(VCard vcard) {

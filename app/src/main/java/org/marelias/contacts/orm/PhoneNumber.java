@@ -21,17 +21,15 @@ public class PhoneNumber extends SugarRecord implements Serializable {
     @Nullable
     public String phoneNumber;
     public Contact contact;
-    public boolean isPrimaryNumber = false;
     public String numericPhoneNumber; // for comparision during calls
 
     public PhoneNumber() {
 
     }
 
-    public PhoneNumber(String mobileNumber, Contact contact, boolean isPrimaryNumber) {
+    public PhoneNumber(String mobileNumber, Contact contact) {
         this.phoneNumber = mobileNumber;
         this.contact = contact;
-        this.isPrimaryNumber = isPrimaryNumber;
         this.numericPhoneNumber = DomainUtils.getAllNumericPhoneNumber(mobileNumber);
     }
 

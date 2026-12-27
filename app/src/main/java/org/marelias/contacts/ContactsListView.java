@@ -53,16 +53,16 @@ public class ContactsListView extends ListView implements DataStoreChangeListene
         contacts = new ArrayList<>();
         adapter = new ContactsListViewAdapter(context, R.layout.contact, () -> contacts);
         adapter.setContactsListActionsListener(new DefaultContactsListActions(context));
-        View headerView = inflate(context, R.layout.contacts_list_header, null);
-        addHeaderView(headerView);
+        View footerView = inflate(context, R.layout.contacts_list_footer, null);
+        addFooterView(footerView, null, false);
         addFooterView(getASpaceOfHeight(10, 56, context)); //56 is height of bottom menu, 10 is arbitrary
         setAdapter(adapter);
-        totalContactsTextView = headerView.findViewById(R.id.total_contacts);
-        updateHeaderWithContactsCount();
+        totalContactsTextView = footerView.findViewById(R.id.total_contacts);
+        updateContactsCount();
         onStoreRefreshed();
     }
 
-    private void updateHeaderWithContactsCount() {
+    private void updateContactsCount() {
         totalContactsTextView.setText(String.valueOf(contacts.size()));
     }
 
@@ -93,7 +93,7 @@ public class ContactsListView extends ListView implements DataStoreChangeListene
             adapter.clear();
             adapter.addAll(contacts);
             adapter.notifyDataSetChanged();
-            updateHeaderWithContactsCount();
+            updateContactsCount();
             adapter.contactsListFilter.mapAsync(contacts);
         });
     }
@@ -104,7 +104,7 @@ public class ContactsListView extends ListView implements DataStoreChangeListene
             contacts.remove(contact);
             adapter.remove(contact);
             adapter.notifyDataSetChanged();
-            updateHeaderWithContactsCount();
+            updateContactsCount();
         });
     }
 
@@ -126,7 +126,7 @@ public class ContactsListView extends ListView implements DataStoreChangeListene
             adapter.clear();
             adapter.addAll(contacts);
             adapter.notifyDataSetChanged();
-            updateHeaderWithContactsCount();
+            updateContactsCount();
             adapter.contactsListFilter.mapAsync(contacts);
         });
     }
@@ -145,7 +145,7 @@ public class ContactsListView extends ListView implements DataStoreChangeListene
         moveFavoritesToTop();
         post(() -> {
             addContactsToAdapter();
-            updateHeaderWithContactsCount();
+            updateContactsCount();
             adapter.contactsListFilter.mapAsync(contacts);
         });
     }

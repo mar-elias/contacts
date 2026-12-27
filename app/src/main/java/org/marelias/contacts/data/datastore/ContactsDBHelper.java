@@ -13,7 +13,6 @@ import static org.marelias.contacts.utils.VCardUtils.getCategories;
 import static org.marelias.contacts.utils.VCardUtils.getMobileNumber;
 import static org.marelias.contacts.utils.VCardUtils.getNameFromVCard;
 import static org.marelias.contacts.utils.VCardUtils.isFavorite;
-import static org.marelias.contacts.utils.VCardUtils.markPrimaryPhoneNumberInVCard;
 
 import android.content.Context;
 
@@ -84,18 +83,16 @@ public class ContactsDBHelper {
         return null;
     }
 
-    static void replacePhoneNumbersInDB(Contact dbContact, VCard vcard, String primaryPhoneNumber) {
+    static void replacePhoneNumbersInDB(Contact dbContact, VCard vcard) {
         List<PhoneNumber> dbPhoneNumbers = dbContact.getAllPhoneNumbers();
-        boolean firstNumber = true;
         for (Telephone telephone : vcard.getTelephoneNumbers()) {
             String phoneNumberText = VCardUtils.getMobileNumber(telephone);
-            new PhoneNumber(phoneNumberText, dbContact, firstNumber).save();
-            firstNumber = false;
+            new PhoneNumber(phoneNumberText, dbContact).save();
         }
         PhoneNumber.deleteInTx(dbPhoneNumbers);
     }
 
-    static void updateContactInDBWith(long contactId, String primaryNumber, VCard vCard, Context context) {
+    static void updateContactInDBWith(long contactId, VCard vCard, Context context) {
         Contact dbContact = ContactsDBHelper.getDBContactWithId(contactId);
         Pair<String, String> nameFromVCard = getNameFromVCard(vCard, context);
         dbContact.firstName = nameFromVCard.first;
@@ -103,7 +100,7 @@ public class ContactsDBHelper {
         dbContact.groups = getGroupsNamesCSVString(getCategories(vCard));
         dbContact.pinyinName = dbContact.getFullName();
         dbContact.save();
-        replacePhoneNumbersInDB(dbContact, vCard, primaryNumber);
+        replacePhoneNumbersInDB(dbContact, vCard);
         updateVCardData(vCard, dbContact.getId(), context);
     }
 
@@ -139,20 +136,6 @@ public class ContactsDBHelper {
         if (contact == null)
             return null;
         return createNewDomainContact(contact, contact.getAllPhoneNumbers());
-    }
-
-    static void togglePrimaryNumber(String mobileNumber, org.marelias.contacts.domain.Contact contact, Context context) {
-        List<PhoneNumber> allDbPhoneNumbersOfContact = PhoneNumber.find(PhoneNumber.class, "contact = ?", contact.id + "");
-        if (allDbPhoneNumbersOfContact == null)
-            return;
-        for (PhoneNumber dbPhoneNumber : allDbPhoneNumbersOfContact) {
-            if (dbPhoneNumber.phoneNumber.equals(mobileNumber)) {
-                dbPhoneNumber.isPrimaryNumber = true;
-            } else
-                dbPhoneNumber.isPrimaryNumber = false;
-        }
-        PhoneNumber.saveInTx(allDbPhoneNumbersOfContact);
-        markPrimaryPhoneNumberInVCard(mobileNumber, contact, getVCard(contact.id).vcardDataAsString, context);
     }
 
     static void updateLastAccessed(long contactId, String callTimeStamp) {
@@ -214,7 +197,6 @@ public class ContactsDBHelper {
     }
 
     private static void createMobileNumbersAndSaveInDB(VCard vcard, Contact contact) {
-        boolean firstNumber = true;
         for (Telephone telephoneNumber : vcard.getTelephoneNumbers()) {
             try {//try block here to check if telephoneNumber.getUri is null. Do not want to check a lot of null combos. so try catch would help
                 if (isEmpty(telephoneNumber.getText()) && isEmpty(telephoneNumber.getUri().getNumber()))
@@ -222,8 +204,7 @@ public class ContactsDBHelper {
             } catch (Exception e) {
                 continue;
             }
-            new PhoneNumber(getMobileNumber(telephoneNumber), contact, firstNumber).save();
-            firstNumber = false;
+            new PhoneNumber(getMobileNumber(telephoneNumber), contact).save();
         }
     }
 

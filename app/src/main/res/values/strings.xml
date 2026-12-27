@@ -33,7 +33,6 @@
         Features:\n\n1) No other app would be able to access contacts as it saves contacts in its own database separate from default contacts.\n\n2) You can export/import contacts to/from vcf files.
         ]]>
     </string>
-    <string name="learn_more_about_star">Tap to learn more about the star.</string>
     <string name="invalid_number">Invalid number</string>
     <string name="import_contacts">Import</string>
     <string name="import_contacts_help_text">To import contacts into this app, goto default contacts app, export contacts. Try opening a file explorer and tap on exported file. In the list of open with apps, tap on open contacts, Open contacts would import all the contacts</string>
@@ -62,7 +61,6 @@
     <string name="do_you_want_to_export">Do you want to export?</string>
     <string name="failed">Failed</string>
     <string name="failed_exporting_contacts">Failed exporting contacts</string>
-    <string name="filled_star">Filled Star</string>
     <string name="do_you_want_to_delete">Do you want to delete?</string>
     <string name="deleted">Deleted</string>
     <string name="phone_number">Phone Number</string>

@@ -100,8 +100,8 @@ public class ContactsDataStore {
         removeContact(getContactWithId(contactId));
     }
 
-    public static void updateContact(long contactId, String primaryNumber, VCard vCard, Context context) {
-        ContactsDBHelper.updateContactInDBWith(contactId, primaryNumber, vCard, context);
+    public static void updateContact(long contactId, VCard vCard, Context context) {
+        ContactsDBHelper.updateContactInDBWith(contactId, vCard, context);
         reloadContact(contactId);
         ContactGroupsDataStore.handleContactUpdate(getContactWithId(contactId));
     }
@@ -145,13 +145,6 @@ public class ContactsDataStore {
         if (indexOfContact == -1)
             return null;
         return contacts.get(indexOfContact);
-    }
-
-    public static void togglePrimaryNumber(String mobileNumber, long contactId, Context context) {
-        Contact contactWithId = getContactWithId(contactId);
-        if(contactWithId == null) return;
-        ContactsDBHelper.togglePrimaryNumber(mobileNumber, contactWithId, context);
-        reloadContact(contactId);
     }
 
     public static void refreshStoreAsync() {

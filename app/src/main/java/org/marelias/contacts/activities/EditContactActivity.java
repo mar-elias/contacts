@@ -233,14 +233,6 @@ public class EditContactActivity extends AppBaseActivity {
             phoneNumbersInputCollection.addOneMoreView(newPhoneNumberToBeAdded, defaultPhoneNumberTypeTranslatedText);
     }
 
-    private String getPrimaryPhoneNumberForSave() {
-        List<Pair<String, String>> pairs = phoneNumbersInputCollection.getValuesAndTypes();
-        if (pairs == null || pairs.isEmpty()) {
-            return "";
-        }
-        return pairs.get(0).first;
-    }
-
     public void saveContact(View view) {
         String firstName = String.valueOf(editText_firstName.getText());
         String lastName = String.valueOf(editText_lastName.getText());
@@ -251,7 +243,7 @@ public class EditContactActivity extends AppBaseActivity {
         if (addingNewContact) {
             addContact(vcardAfterEdit, this);
         } else {
-            updateContact(contact.id, getPrimaryPhoneNumberForSave(), vcardAfterEdit, this);
+            updateContact(contact.id, vcardAfterEdit, this);
         }
         Toast.makeText(this, R.string.saved, Toast.LENGTH_SHORT).show();
         finish();
@@ -351,11 +343,7 @@ public class EditContactActivity extends AppBaseActivity {
         if (phoneNumbersInputCollection.isEmpty()) return;
         List<Pair<String, String>> pairs = phoneNumbersInputCollection.getValuesAndTypes();
         if (pairs == null || pairs.isEmpty()) return;
-        for (int i = 0; i < pairs.size(); i++) {
-            Telephone telephone = createTelephone(pairs.get(i));
-            if (i == 0) telephone.setPref(VCardUtils.PRIMARY_PHONE_NUMBER_PREF);
-            vcard.addTelephoneNumber(telephone);
-        }
+        Common.forEach(pairs, pair -> vcard.addTelephoneNumber(createTelephone(pair)));
     }
 
     private Email createEmail(Pair<String, String> emailAndTypePair) {
