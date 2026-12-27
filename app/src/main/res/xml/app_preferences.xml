@@ -12,6 +12,19 @@
             android:key="BACKUP_EXPORT"
             android:persistent="false"
             android:title="@string/export" />
+        <SwitchPreference
+            android:defaultValue="true"
+            android:key="exportContactsEveryWeek"
+            android:summary="@string/auto_export_contacts_summary"
+            android:title="@string/auto_export_contacts_title" />
+        <Preference
+            android:title="Export directory"
+            android:summary="Used for exporting contacts, call log etc"
+            android:key="STORAGE_LOCATION" />
+        <EditTextPreference
+            android:key="encryptingContactsExportKey"
+            android:summary="@string/encrypt_contacts_export_password_summary"
+            android:title="@string/encrypt_contacts_export_password_title" />
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -106,24 +119,6 @@
             />
     </PreferenceCategory>
 
-
-    <PreferenceCategory
-        app:key="Export"
-        app:title="Export">
-        <SwitchPreference
-            android:defaultValue="true"
-            android:key="exportContactsEveryWeek"
-            android:summary="@string/auto_export_contacts_summary"
-            android:title="@string/auto_export_contacts_title" />
-        <Preference
-            android:title="Export directory"
-            android:summary="Used for exporting contacts, call log etc"
-            android:key="STORAGE_LOCATION" />
-        <EditTextPreference
-            android:key="encryptingContactsExportKey"
-            android:summary="@string/encrypt_contacts_export_password_summary"
-            android:title="@string/encrypt_contacts_export_password_title" />
-    </PreferenceCategory>
 
     <PreferenceCategory
         app:key="CallFiltering"

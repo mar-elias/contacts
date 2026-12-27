@@ -75,7 +75,6 @@ public class PreferencesFragment extends PreferenceFragmentCompat implements Sel
     public static final String BACKUP_IMPORT_PREF_KEY = "BACKUP_IMPORT";
     public static final String BACKUP_EXPORT_PREF_KEY = "BACKUP_EXPORT";
     public static final String GENERAL_PREF_GROUP = "General";
-    public static final String EXPORT_PREF_GROUP = "Export";
     public static final String CALL_FILTERING_PREF_GROUP = "CallFiltering";
     public static final String ABOUT_PREF_KEY = "ABOUT";
 
@@ -124,14 +123,14 @@ public class PreferencesFragment extends PreferenceFragmentCompat implements Sel
     }
 
     private void initExportPreferences() {
-        Preference autoExport = ((PreferenceCategory) getPreferenceScreen().findPreference(EXPORT_PREF_GROUP)).findPreference(EXPORT_CONTACTS_EVERY_WEEK_SHARED_PREF_KEY);
+        Preference autoExport = findPreference(EXPORT_CONTACTS_EVERY_WEEK_SHARED_PREF_KEY);
         autoExport.setOnPreferenceChangeListener((preference, enable) -> {
             if (Boolean.FALSE.equals(enable)) return true;
             if (hasExportLocation(getContext())) return true;
             Toast.makeText(getContext(), R.string.choose_create_export_location, LENGTH_SHORT).show();
             return false;
         });
-        Preference exportLocationPreference = ((PreferenceCategory) getPreferenceScreen().findPreference(EXPORT_PREF_GROUP)).findPreference(STORAGE_LOCATION);
+        Preference exportLocationPreference = findPreference(STORAGE_LOCATION);
         if (Build.VERSION.SDK_INT < 21) exportLocationPreference.setEnabled(false);
         exportLocationPreference.setOnPreferenceClickListener(preference -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
