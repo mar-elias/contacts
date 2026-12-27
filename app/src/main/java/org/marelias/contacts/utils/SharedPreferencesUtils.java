@@ -72,14 +72,11 @@ public class SharedPreferencesUtils {
     public static final String SIGNAL = "Signal";
     public static final String WHATSAPP = "Whatsapp";
 
-//    public static final String SHOULD_AUTO_CANCEL_MISSED_CALL_NOTIF_SHARED_PREF_KEY = "SHOULD_AUTO_CANCEL_MISSED_CALL_NOTIF";
 //    public static final String SHOULD_SHOW_UNKNOWN_MISSED_CALL_NOTIF_SHARED_PREF_KEY = "SHOULD_SHOW_UNKNOWN_MISSED_CALL_NOTIF";
 
     public static final String SHOULD_SHOW_UNKNOWN_CALLER_ID_SHARED_PREF_KEY = "SHOULD_SHOW_UNKNOWN_CALLER_ID";
 //    public static final String SHOULD_SHOW_BOTTOM_MENU_SHARED_PREF_KEY = "SHOULD_SHOW_BOTTOM_MENU";
 
-    public static final String ENABLE_CALL_FILTERING_SHARED_PREF_KEY = "enableCallFiltering";
-    public static final String CALL_FILTER_REJECT_CALLS_SHARED_PREF_KEY = "rejectCalls";
     public static final String STORAGE_LOCATION = "STORAGE_LOCATION";
 
     public static String getDefaultSocialCountryCode(Context context) {
@@ -264,10 +261,6 @@ public class SharedPreferencesUtils {
         updatePreference(LAST_VISITED_GROUP_SHARED_PREF_KEY, groupName, context);
     }
 
-    public static boolean shouldAutoCancelMissedCallNotification(Context context) {
-        return true; // getBoolean(SHOULD_AUTO_CANCEL_MISSED_CALL_NOTIF_SHARED_PREF_KEY, false, context);
-    }
-
     public static boolean shouldShowUnknownMissedCallNotification(Context context) {
         return false; // getBoolean(SHOULD_SHOW_UNKNOWN_MISSED_CALL_NOTIF_SHARED_PREF_KEY, true, context);
     }
@@ -283,18 +276,6 @@ public class SharedPreferencesUtils {
 //    public static void removeSyncProgress(Context context) {
 //        updatePreference(SYNC_TOKEN_SHARED_PREF_KEY, "", context);
 //    }
-
-    public static void enableCallFiltering(Context context) {
-        updatePreference(ENABLE_CALL_FILTERING_SHARED_PREF_KEY, true, context);
-    }
-
-    public static boolean isCallFilteringEnabled(Context context) {
-        return false; // getBoolean(ENABLE_CALL_FILTERING_SHARED_PREF_KEY, false, context);
-    }
-
-    public static boolean shouldBlockCalls(Context context) {
-        return getBoolean(CALL_FILTER_REJECT_CALLS_SHARED_PREF_KEY, false, context);
-    }
 
     private static String authCodeKey(String packageName) {
         return packageName + "-auth";

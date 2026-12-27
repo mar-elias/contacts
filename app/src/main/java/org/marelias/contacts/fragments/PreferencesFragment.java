@@ -1,8 +1,6 @@
 package org.marelias.contacts.fragments;
 
 import static android.Manifest.permission.WRITE_EXTERNAL_STORAGE;
-import static android.app.Activity.RESULT_OK;
-import static android.app.role.RoleManager.ROLE_CALL_SCREENING;
 import static android.widget.Toast.LENGTH_LONG;
 import static android.widget.Toast.LENGTH_SHORT;
 import static android.widget.Toast.makeText;
@@ -18,7 +16,6 @@ import static org.marelias.contacts.utils.SharedPreferencesUtils.COMMON_SHARED_P
 import static org.marelias.contacts.utils.SharedPreferencesUtils.DEFAULT_SIM_SELECTION_ALWAYS_ASK;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.DEFAULT_SIM_SELECTION_SYSTEM_DEFAULT;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.DEFAULT_SOCIAL_APP;
-import static org.marelias.contacts.utils.SharedPreferencesUtils.ENABLE_CALL_FILTERING_SHARED_PREF_KEY;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.EXPORT_CONTACTS_EVERY_WEEK_SHARED_PREF_KEY;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.SHOULD_USE_SYSTEM_PHONE_APP;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.SIM_PREFERENCE_SHARED_PREF_KEY;
@@ -28,14 +25,12 @@ import static org.marelias.contacts.utils.SharedPreferencesUtils.T9_PINYIN_ENABL
 import static org.marelias.contacts.utils.SharedPreferencesUtils.T9_SEARCH_ENABLED_SHARED_PREF_KEY;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.THEME_PREFERENCES_KEY;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.disableSocialIntegration;
-import static org.marelias.contacts.utils.SharedPreferencesUtils.enableCallFiltering;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.enableSocialappIntegration;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.getDefaultSocialCountryCode;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.getPreferredSim;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.hasExportLocation;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.isSocialIntegrationEnabled;
 
-import android.app.role.RoleManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -45,7 +40,6 @@ import android.util.TypedValue;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.RequiresApi;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.view.ContextThemeWrapper;
 import androidx.appcompat.widget.AppCompatEditText;
@@ -69,13 +63,11 @@ import org.marelias.contacts.utils.Common;
 
 public class PreferencesFragment extends PreferenceFragmentCompat implements SelectableTab {
 
-    public static final int REQUEST_TO_BECOMING_CALL_SCREENER = 22557;
     public static final int IMPORT_FILE_CHOOSER_RESULT = 467;
     public static final int EXPORT_STORAGE_PERMISSION_REQUEST = 123;
     public static final String BACKUP_IMPORT_PREF_KEY = "BACKUP_IMPORT";
     public static final String BACKUP_EXPORT_PREF_KEY = "BACKUP_EXPORT";
     public static final String GENERAL_PREF_GROUP = "General";
-    public static final String CALL_FILTERING_PREF_GROUP = "CallFiltering";
     public static final String ABOUT_PREF_KEY = "ABOUT";
 
     @Override
@@ -117,7 +109,6 @@ public class PreferencesFragment extends PreferenceFragmentCompat implements Sel
     private void addConditionalPreferences() {
         if (hasMultipleSims(getContext())) addSimPreference();
         enablePreferenceIf(SHOULD_USE_SYSTEM_PHONE_APP, () -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.N);
-        enablePreferenceIf(CALL_FILTERING_PREF_GROUP, () -> Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q);
         enablePreferenceIf(DEFAULT_SOCIAL_APP, () -> isSocialIntegrationEnabled(getContext()));
         handlePreferenceUpdates();
     }
@@ -193,7 +184,6 @@ public class PreferencesFragment extends PreferenceFragmentCompat implements Sel
         onPreferenceChangeHandlersMap.put(THEME_PREFERENCES_KEY, onThemeToggle());
         onPreferenceChangeHandlersMap.put(T9_SEARCH_ENABLED_SHARED_PREF_KEY, onT9SearchToggle());
         onPreferenceChangeHandlersMap.put(SOCIAL_INTEGRATION_ENABLED_PREFERENCE_KEY, onSocialIntegrationToggle());
-        onPreferenceChangeHandlersMap.put(ENABLE_CALL_FILTERING_SHARED_PREF_KEY, onCallFilteringToggle());
         onPreferenceChangeHandlersMap.put(T9_PINYIN_ENABLED_SHARED_PREF_KEY, onT9PinyinEnabled());
         return onPreferenceChangeHandlersMap;
     }
@@ -206,23 +196,6 @@ public class PreferencesFragment extends PreferenceFragmentCompat implements Sel
             }
             runOnMainDelayed(() -> ContactsDataStore.updateT9Supplier(getContext()), 500);
             return true;
-        };
-    }
-
-    @NonNull
-    private Preference.OnPreferenceChangeListener onCallFilteringToggle() {
-        return (preference, newValue) -> {
-            if (newValue.equals(false)) return true;
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                Toast.makeText(getContext(), R.string.device_not_supported_call_filtering, LENGTH_SHORT).show();
-                return false;
-            }
-            RoleManager roleManager = (RoleManager) getContext().getSystemService(Context.ROLE_SERVICE);
-            if (roleManager.isRoleHeld(ROLE_CALL_SCREENING)) {
-                return true;
-            }
-            askToBecomeCallScreeningApp(roleManager);
-            return false;
         };
     }
 
@@ -254,12 +227,6 @@ public class PreferencesFragment extends PreferenceFragmentCompat implements Sel
         };
     }
 
-    @RequiresApi(api = Build.VERSION_CODES.Q)
-    private void askToBecomeCallScreeningApp(RoleManager roleManager) {
-        Intent intent = roleManager.createRequestRoleIntent(ROLE_CALL_SCREENING);
-        startActivityForResult(intent, REQUEST_TO_BECOMING_CALL_SCREENER);
-    }
-
     private void showSetDefaultCountryCodeDialog(Context context) {
         AppCompatEditText countryCodeEditText = new AppCompatEditText(context);
         countryCodeEditText.setText(getDefaultSocialCountryCode(context));
@@ -282,12 +249,6 @@ public class PreferencesFragment extends PreferenceFragmentCompat implements Sel
     @Override
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_TO_BECOMING_CALL_SCREENER) {
-            if (resultCode != RESULT_OK) return;
-            enableCallFiltering(requireContext());
-            requireActivity().recreate();
-            return;
-        }
         if (requestCode == STORAGE_LOCATION_CHOOSER_RESULT) {
             handleExportLocationChooserResult(data, requireContext());
             return;

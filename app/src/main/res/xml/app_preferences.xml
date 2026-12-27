@@ -73,10 +73,6 @@
 <!--            android:key="BOTTOM_MENU_OPEN_DEFAULT"-->
 <!--            android:title="@string/open_bottommenu_on_start" />-->
         <SwitchPreference
-            android:defaultValue="false"
-            android:key="SHOULD_AUTO_CANCEL_MISSED_CALL_NOTIF"
-            android:title="@string/auto_cancel_missed_call_notifs" />
-        <SwitchPreference
             android:defaultValue="true"
             android:key="SHOULD_SHOW_UNKNOWN_MISSED_CALL_NOTIF"
             android:title="@string/show_unknown_missed_call_notifs" />
@@ -112,24 +108,6 @@
             android:entries="@array/social_integrations"
             android:entryValues="@array/social_integrations"
             />
-    </PreferenceCategory>
-
-
-    <PreferenceCategory
-        app:key="CallFiltering"
-        app:summary="@string/call_filtering_category_summary"
-        android:enabled="false"
-        app:title="@string/call_filtering_category_title">
-        <SwitchPreference
-            android:defaultValue="false"
-            android:key="enableCallFiltering"
-            android:summary="@string/call_filtering_enable_call_filtering_summary"
-            android:title="@string/call_filtering_enable_call_filtering_title" />
-
-        <SwitchPreference
-            android:key="rejectCalls"
-            android:summary="@string/call_filtering_reject_calls_summary"
-            android:title="@string/call_filtering_reject_calls_title" />
     </PreferenceCategory>
 
     <Preference

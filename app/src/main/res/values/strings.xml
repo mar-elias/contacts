@@ -106,7 +106,6 @@
     <string name="do_you_want_to_import">Do you want to import</string>
     <string name="noname">NONAME</string>
     <string name="open_bottommenu_on_start">Open bottom menu on start</string>
-    <string name="auto_cancel_missed_call_notifs">Should auto cancel missed call notifications</string>
     <string name="show_unknown_missed_call_notifs" tools:ignore="MissingTranslation">Show missed call notifications for unknown contacts</string>
     <string name="show_unknown_caller_id" tools:ignore="MissingTranslation">Show caller id for unknown contacts</string>
     <string name="grant_notification_permission">Grant permission to notifications</string>
@@ -235,14 +234,6 @@
     <string name="auto_export_contacts_summary">Will export contacts every week</string>
     <string name="encrypt_contacts_export_password_title">Encryption password</string>
     <string name="encrypt_contacts_export_password_summary">Will encrypt the contacts export using this password</string>
-    <string name="call_filtering_category_summary">Enabled on Android 10 and above</string>
-    <string name="call_filtering_category_title">Filter calls</string>
-    <string name="call_filtering_enable_call_filtering_title">Enable call filtering</string>
-    <string name="call_filtering_enable_call_filtering_summary">Will block unknown calls</string>
-    <string name="call_filtering_reject_calls_summary">On will reject calls, off will silence calls</string>
-    <string name="call_filtering_reject_calls_title">Block calls behavior</string>
-    <string name="device_not_supported_call_filtering">Your device is not supported for call filtering</string>
-    <string name="call_filtering_help_text">As of now call filtering will mute all the calls that are not present in your contacts. You can also choose to block them and your phone will reject them for you</string>
     <string name="contributors_title" tools:ignore="MissingTranslation">Contributors</string>
     <string name="set_password_before_import" tools:ignore="MissingTranslation">Please set password in preferences before import</string>
     <string name="t9_pinyin_title" tools:ignore="MissingTranslation">T9 for Chinese using Pinyin</string>

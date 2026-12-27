@@ -7,7 +7,6 @@ import static org.marelias.contacts.utils.AndroidUtils.isScreenLocked;
 import static org.marelias.contacts.utils.DomainUtils.getMissedcallNotificationTitle;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.getCallerIdLocationOnScreen;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.saveCallerIdLocationOnScreen;
-import static org.marelias.contacts.utils.SharedPreferencesUtils.shouldAutoCancelMissedCallNotification;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.shouldShowUnknownContactCallerId;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.shouldShowUnknownMissedCallNotification;
 
@@ -93,7 +92,7 @@ public class PhoneStateReceiver extends BroadcastReceiver {
             new NotificationCompat.Builder(context, MISSED_CALLS_CHANEL_ID)
                 .setSmallIcon(R.drawable.ic_phone_missed_black_24dp)
                 .setContentTitle(getMissedcallNotificationTitle(context))
-                .setAutoCancel(shouldAutoCancelMissedCallNotification(context))
+                .setAutoCancel(true)
                 .setTicker(context.getString(R.string.missed_call_from, callingContact.firstName, callingContact.lastName))
                 .setContentText(callingContact.firstName + " " + callingContact.lastName)
                 .addAction(R.drawable.ic_call_black_24dp, context.getString(R.string.call), pendingIntentToCall)
