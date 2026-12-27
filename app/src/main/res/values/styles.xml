@@ -5,11 +5,13 @@
         <item name="imageButtonWithTint">@style/TransparentImageButton</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
         <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:ignore="NewApi">true</item>
+        <item name="bottomNavigationTheme">@style/Theme.Material3.Light.NoActionBar</item>
     </style>
 
     <style name="Theme.AppCompat.NoActionBar.Customized">
         <item name="imageButtonWithTint">@style/TransparentImageButton</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
+        <item name="bottomNavigationTheme">@style/Theme.Material3.Dark.NoActionBar</item>
     </style>
 
 

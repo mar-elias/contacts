@@ -9,13 +9,11 @@ import static android.widget.Toast.makeText;
 import static org.marelias.contacts.utils.AndroidUtils.STORAGE_LOCATION_CHOOSER_RESULT;
 import static org.marelias.contacts.utils.AndroidUtils.getMenuItemClickHandlerFor;
 import static org.marelias.contacts.utils.AndroidUtils.getNumberToDial;
-import static org.marelias.contacts.utils.AndroidUtils.getThemeAttributeColor;
 import static org.marelias.contacts.utils.AndroidUtils.hasPermission;
 import static org.marelias.contacts.utils.AndroidUtils.isAddContactIntent;
 import static org.marelias.contacts.utils.AndroidUtils.isValidDialIntent;
 import static org.marelias.contacts.utils.AndroidUtils.pickADirectory;
 import static org.marelias.contacts.utils.AndroidUtils.runOnMainDelayed;
-import static org.marelias.contacts.utils.AndroidUtils.setColorFilterUsingColor;
 import static org.marelias.contacts.utils.AndroidUtils.wrapInConfirmation;
 import static org.marelias.contacts.utils.DomainUtils.handleExportLocationChooserResult;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.getDefaultTab;
@@ -37,7 +35,6 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
 import android.content.Intent;
-import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.ContactsContract;
@@ -52,14 +49,12 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.SearchView;
-import androidx.core.content.ContextCompat;
-import androidx.core.util.Pair;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentPagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
 import com.github.underscore.U;
-import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -93,6 +88,9 @@ public class MainActivity extends AppBaseActivity {
     private ContactsFragment contactsFragment;
     private DialerFragment dialerFragment;
     private MenuItem searchItem;
+    private BottomNavigationView bottomNavigationView;
+    private List<SelectableTab> tabFragments;
+    private int selectedTabIndex = CONTACTS_TAB_INDEX;
 //    private ExpandedMenuView bottomMenu;
 
     @Override
@@ -178,6 +176,7 @@ public class MainActivity extends AppBaseActivity {
             View startButton = findViewById(R.id.start_button);
             startButton.setVisibility(VISIBLE);
             startButton.setOnClickListener(x -> this.recreate());
+            findViewById(R.id.bottom_button_bar).setVisibility(GONE);
             markPermissionsAsked(this);
             return;
         } else {
@@ -506,8 +505,7 @@ public class MainActivity extends AppBaseActivity {
             dialerFragment = new DialerFragment();
         }
 
-        final List<SelectableTab> fragments = new ArrayList<>(Arrays.asList(contactsFragment, dialerFragment));
-        final List<String> tabTitles = Arrays.asList(getString(R.string.contacts), "");
+        tabFragments = new ArrayList<>(Arrays.asList(contactsFragment, dialerFragment));
 
         FragmentPagerAdapter fragmentPagerAdapter = new FragmentPagerAdapter(getSupportFragmentManager()) {
             @Override
@@ -516,57 +514,56 @@ public class MainActivity extends AppBaseActivity {
             }
 
             @Override
-            public CharSequence getPageTitle(int position) {
-                return tabTitles.get(position);
-            }
-
-            @Override
             public Fragment getItem(int position) {
-                return (Fragment) fragments.get(position);
+                return (Fragment) tabFragments.get(position);
             }
         };
         viewPager.setAdapter(fragmentPagerAdapter);
-        viewPager.setOffscreenPageLimit(2); //crazy with viewPager in case used with tablayout
+        viewPager.setOffscreenPageLimit(2);
 
-        TabLayout tabLayout = findViewById(R.id.tab_layout);
-        tabLayout.setupWithViewPager(viewPager);
-
-        Pair<Drawable, Drawable> dialerTabDrawables = getDialerTabDrawables();
-        tabLayout.getTabAt(DIALER_TAB_INDEX).setIcon(dialerTabDrawables.first);
-        tabLayout.getTabAt(DIALER_TAB_INDEX).setContentDescription(getString(R.string.dialer));
-
-        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
-            @Override
-            public void onTabSelected(TabLayout.Tab tab) {
-                fragments.get(tab.getPosition()).onSelect();
-                if (tab.getPosition() == DIALER_TAB_INDEX) {
-                    tab.setIcon(dialerTabDrawables.second);
+        bottomNavigationView = findViewById(R.id.bottom_button_bar);
+        bottomNavigationView.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (itemId == R.id.navigation_contacts) {
+                if (viewPager.getCurrentItem() != CONTACTS_TAB_INDEX) {
+                    viewPager.setCurrentItem(CONTACTS_TAB_INDEX);
                 }
+                return true;
             }
-
-            @Override
-            public void onTabUnselected(TabLayout.Tab tab) {
-                fragments.get(tab.getPosition()).onUnSelect();
-                if (tab.getPosition() == DIALER_TAB_INDEX) {
-                    tab.setIcon(dialerTabDrawables.first);
+            if (itemId == R.id.navigation_dialer) {
+                if (viewPager.getCurrentItem() != DIALER_TAB_INDEX) {
+                    viewPager.setCurrentItem(DIALER_TAB_INDEX);
                 }
+                return true;
             }
+            return false;
+        });
 
+        viewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
             @Override
-            public void onTabReselected(TabLayout.Tab tab) {
-
+            public void onPageSelected(int position) {
+                selectTab(position);
             }
         });
+        selectTab(viewPager.getCurrentItem());
     }
 
-    private Pair<Drawable, Drawable> getDialerTabDrawables() {
-        int tabSelectedColor = getThemeAttributeColor(android.R.attr.textColorPrimary, MainActivity.this);
-        int tabUnSelectedColor = getThemeAttributeColor(android.R.attr.textColorSecondary, MainActivity.this);
-        Drawable dialpadIconOnUnSelect = ContextCompat.getDrawable(this, R.drawable.dial_pad).mutate();
-        Drawable dialpadIconOnSelect = ContextCompat.getDrawable(this, R.drawable.dial_pad).mutate();
-        setColorFilterUsingColor(dialpadIconOnSelect, tabSelectedColor);
-        setColorFilterUsingColor(dialpadIconOnUnSelect, tabUnSelectedColor);
-        return Pair.create(dialpadIconOnUnSelect, dialpadIconOnSelect);
+    private void selectTab(int position) {
+        if (tabFragments == null) return;
+        if (selectedTabIndex != position && selectedTabIndex >= 0 && selectedTabIndex < tabFragments.size()) {
+            tabFragments.get(selectedTabIndex).onUnSelect();
+        }
+        selectedTabIndex = position;
+        tabFragments.get(position).onSelect();
+        updateBottomBarSelection(position);
+    }
+
+    private void updateBottomBarSelection(int position) {
+        if (bottomNavigationView == null) return;
+        int itemId = position == DIALER_TAB_INDEX ? R.id.navigation_dialer : R.id.navigation_contacts;
+        if (bottomNavigationView.getSelectedItemId() != itemId) {
+            bottomNavigationView.setSelectedItemId(itemId);
+        }
     }
 
     public void collapseSearchView() {

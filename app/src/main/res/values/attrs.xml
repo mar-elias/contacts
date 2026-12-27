@@ -11,4 +11,5 @@
         <attr name="android:src" />
     </declare-styleable>
     <attr name="imageButtonWithTint" format="reference" />
+    <attr name="bottomNavigationTheme" format="reference" />
 </resources>
