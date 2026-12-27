@@ -77,6 +77,7 @@
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
         android:theme="?attr/bottomNavigationTheme"
+        app:labelVisibilityMode="labeled"
         app:menu="@menu/bottom_navigation_menu" />
 
 </RelativeLayout>

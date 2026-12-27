@@ -281,7 +281,7 @@ public class MainActivity extends AppBaseActivity {
                     launchAddContact();
                     break;
                 case 3:
-                    viewPager.setCurrentItem(DIALER_TAB_INDEX);
+                    showTab(DIALER_TAB_INDEX);
                     break;
             }
         });
@@ -316,7 +316,7 @@ public class MainActivity extends AppBaseActivity {
         searchView = (SearchView) searchItem.getActionView();
         searchView.setContentDescription("Search for contact");
         searchView.setOnSearchClickListener(v -> {
-            viewPager.setCurrentItem(CONTACTS_TAB_INDEX);
+            showTab(CONTACTS_TAB_INDEX);
         });
 
         if (contactsFragment != null)
@@ -352,10 +352,6 @@ public class MainActivity extends AppBaseActivity {
                 return true;
             });
         }
-
-        menu.findItem(R.id.action_preferences).setOnMenuItemClickListener(getMenuItemClickHandlerFor(() ->
-            startActivityForResult(new Intent(MainActivity.this, PreferencesActivity.class), PREFERENCES_ACTIVITY_RESULT)
-        ));
 
     }
 
@@ -488,6 +484,10 @@ public class MainActivity extends AppBaseActivity {
                     showTab(DIALER_TAB_INDEX);
                 }
                 return true;
+            }
+            if (itemId == R.id.navigation_preferences) {
+                startActivityForResult(new Intent(MainActivity.this, PreferencesActivity.class), PREFERENCES_ACTIVITY_RESULT);
+                return false;
             }
             return false;
         });

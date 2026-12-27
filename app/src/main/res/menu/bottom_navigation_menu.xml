@@ -14,4 +14,9 @@
         android:id="@+id/navigation_dialer"
         android:icon="@drawable/dial_pad"
         android:title="@string/dialer" />
+
+    <item
+        android:id="@+id/navigation_preferences"
+        android:icon="@drawable/ic_settings_black_24dp"
+        android:title="@string/Preferences" />
 </menu>
