@@ -66,7 +66,7 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
             markImportFailed(e, R.string.error_while_parsing_vcard_file);
         } catch (IOException e) {
             markImportFailed(e, R.string.error_while_parsing_vcard_file);
-        } catch (Exception e) {
+        } catch (Throwable e) {
             markImportFailed(e, R.string.unexpected_error_happened);
         } finally {
             if (updatesPaused) {
@@ -79,7 +79,7 @@ public class VCardImporterAsyncTask extends AsyncTask<Void, Object, List<Pair<VC
         return vcardsAndTheirExceptions;
     }
 
-    private void markImportFailed(Exception e, int messageRes) {
+    private void markImportFailed(Throwable e, int messageRes) {
         importFailed = true;
         e.printStackTrace();
         AndroidUtils.toastFromNonUIThread(messageRes, Toast.LENGTH_LONG, contextWeakReference.get());
