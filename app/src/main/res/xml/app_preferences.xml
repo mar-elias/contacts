@@ -2,6 +2,19 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <PreferenceCategory
+        app:key="Backup"
+        app:title="@string/backup">
+        <Preference
+            android:key="BACKUP_IMPORT"
+            android:persistent="false"
+            android:title="@string/import_contacts" />
+        <Preference
+            android:key="BACKUP_EXPORT"
+            android:persistent="false"
+            android:title="@string/export" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
         app:key="General"
         app:title="General">
         <DropDownPreference android:defaultValue="Light Theme"

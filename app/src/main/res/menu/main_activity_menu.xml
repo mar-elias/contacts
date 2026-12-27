@@ -43,20 +43,6 @@
         android:title="@string/add_contact"
         app:showAsAction="always" />
 
-
-
-    <item
-        android:id="@+id/action_export"
-        android:icon="@drawable/import_export"
-        android:title="@string/export"
-        app:showAsAction="never" />
-
-    <item
-        android:id="@+id/action_import"
-        android:icon="@drawable/import_export"
-        android:title="@string/import_contacts"
-        app:showAsAction="never" />
-
     <item
         android:id="@+id/action_more"
         android:title="@string/more"

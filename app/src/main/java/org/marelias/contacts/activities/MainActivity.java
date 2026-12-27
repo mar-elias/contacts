@@ -1,16 +1,12 @@
 package org.marelias.contacts.activities;
 
-import static android.Manifest.permission.WRITE_EXTERNAL_STORAGE;
 //import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING;
 import static android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
-import static android.widget.Toast.LENGTH_SHORT;
-import static android.widget.Toast.makeText;
 import static org.marelias.contacts.utils.AndroidUtils.STORAGE_LOCATION_CHOOSER_RESULT;
 import static org.marelias.contacts.utils.AndroidUtils.getMenuItemClickHandlerFor;
 import static org.marelias.contacts.utils.AndroidUtils.getNumberToDial;
-import static org.marelias.contacts.utils.AndroidUtils.hasPermission;
 import static org.marelias.contacts.utils.AndroidUtils.isAddContactIntent;
 import static org.marelias.contacts.utils.AndroidUtils.isValidDialIntent;
 import static org.marelias.contacts.utils.AndroidUtils.pickADirectory;
@@ -18,7 +14,6 @@ import static org.marelias.contacts.utils.AndroidUtils.runOnMainDelayed;
 import static org.marelias.contacts.utils.AndroidUtils.wrapInConfirmation;
 import static org.marelias.contacts.utils.DomainUtils.handleExportLocationChooserResult;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.getDefaultTab;
-import static org.marelias.contacts.utils.SharedPreferencesUtils.hasExportLocation;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.markPermissionsAsked;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.getSortContactsMode;
 import static org.marelias.contacts.utils.SharedPreferencesUtils.setSortContactsMode;
@@ -62,7 +57,6 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.marelias.contacts.R;
-import org.marelias.contacts.actions.ExportMenuItemClickHandler;
 import org.marelias.contacts.fragments.AppBaseFragment;
 import org.marelias.contacts.fragments.ContactsFragment;
 import org.marelias.contacts.fragments.DialerFragment;
@@ -85,7 +79,6 @@ public class MainActivity extends AppBaseActivity {
     public static final int DIALER_TAB_INDEX = 2;
     public static final String INTENT_EXTRA_LONG_CONTACT_ID = "contact_id";
     private static final int PREFERENCES_ACTIVITY_RESULT = 773;
-    private static final int IMPORT_FILE_CHOOSER_RESULT = 467;
     private ViewPager viewPager;
     private SearchView searchView;
     private ContactsFragment contactsFragment;
@@ -100,14 +93,6 @@ public class MainActivity extends AppBaseActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == IMPORT_FILE_CHOOSER_RESULT) {
-            if (data == null) return;
-            startActivity(
-                new Intent(this, ImportVcardActivity.class)
-                    .setData(data.getData())
-            );
-            return;
-        }
         if (requestCode == PREFERENCES_ACTIVITY_RESULT) {
             recreate();
             return;
@@ -135,7 +120,7 @@ public class MainActivity extends AppBaseActivity {
     private void showDialerWithNumber(String number) {
         runOnMainDelayed(() -> {
             if (viewPager == null || dialerFragment == null) return;
-            viewPager.setCurrentItem(DIALER_TAB_INDEX);
+            showTab(DIALER_TAB_INDEX);
             dialerFragment.setNumber(number);
         }, 500);
     }
@@ -146,7 +131,7 @@ public class MainActivity extends AppBaseActivity {
 
     private void gotoTabSpecified(Intent intent) {
         int tabIndexToShow = intent.getIntExtra(TAB_INDEX_INTENT_EXTRA, -1);
-        runOnMainDelayed(() -> viewPager.setCurrentItem(tabIndexToShow), 300);
+        runOnMainDelayed(() -> showTab(tabIndexToShow), 300);
     }
 
     @Override
@@ -165,7 +150,7 @@ public class MainActivity extends AppBaseActivity {
         // affecting the fragments order etc resulting in cast exception when recreating activity while reusing fragments
         runOnMainDelayed(() -> {
             if (viewPager == null) return;
-            viewPager.setCurrentItem(getDefaultTab(this));
+            showTab(getDefaultTab(this));
         }, 100);
     }
 
@@ -334,39 +319,8 @@ public class MainActivity extends AppBaseActivity {
             viewPager.setCurrentItem(CONTACTS_TAB_INDEX);
         });
 
-        menu.findItem(R.id.action_import).setOnMenuItemClickListener(getMenuItemClickHandlerFor(this::importContacts));
-
         if (contactsFragment != null)
             contactsFragment.configureSearchInMenu(searchView);
-        menu.findItem(R.id.action_export).setOnMenuItemClickListener(item -> {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                // For Android 11+, we need to use Storage Access Framework
-                if (!hasExportLocation(this)) {
-                    Toast.makeText(this, R.string.choose_create_export_location, Toast.LENGTH_LONG).show();
-                    return true;
-                }
-                return new ExportMenuItemClickHandler(this).onMenuItemClick(item);
-            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                // For Android 6-10, we need WRITE_EXTERNAL_STORAGE permission
-                if (!hasPermission(WRITE_EXTERNAL_STORAGE, this)) {
-                    Toast.makeText(this, R.string.grant_storage_permisson_detail, Toast.LENGTH_LONG).show();
-                    requestPermissions(new String[]{WRITE_EXTERNAL_STORAGE}, 123);
-                    return true;
-                }
-                if(!hasExportLocation(this)) {
-                    Toast.makeText(this, R.string.choose_create_export_location, Toast.LENGTH_LONG).show();
-                    return true;
-                }
-                return new ExportMenuItemClickHandler(this).onMenuItemClick(item);
-            } else {
-                // For Android 5 and below, permissions are granted at install time
-                if(!hasExportLocation(this)) {
-                    Toast.makeText(this, R.string.choose_create_export_location, Toast.LENGTH_LONG).show();
-                    return true;
-                }
-                return new ExportMenuItemClickHandler(this).onMenuItemClick(item);
-            }
-        });
         menu.findItem(R.id.action_about).setOnMenuItemClickListener(getMenuItemClickHandlerFor(() ->
             startActivity(new Intent(MainActivity.this, AboutActivity.class))
         ));
@@ -412,7 +366,7 @@ public class MainActivity extends AppBaseActivity {
     }
 
     private void launchGroupsActivity() {
-        if (viewPager != null) viewPager.setCurrentItem(GROUPS_TAB_INDEX);
+        showTab(GROUPS_TAB_INDEX);
     }
 
     private void showBirthdaysDialog() {
@@ -485,20 +439,6 @@ public class MainActivity extends AppBaseActivity {
         return (AppBaseFragment) ((FragmentPagerAdapter) viewPager.getAdapter()).getItem(viewPager.getCurrentItem());
     }
 
-    private void importContacts() {
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                        .setType("*/*"),
-                    IMPORT_FILE_CHOOSER_RESULT);
-            } else startActivityForResult(
-                new Intent(Intent.ACTION_PICK),
-                IMPORT_FILE_CHOOSER_RESULT);
-        } catch (Exception e) {
-            makeText(this, R.string.no_app_found_for_action_open_document, LENGTH_SHORT).show();
-        }
-    }
-
     private void setupTabs() {
         viewPager = findViewById(R.id.view_pager);
         List<Fragment> fragmentsList = getSupportFragmentManager().getFragments();
@@ -533,19 +473,19 @@ public class MainActivity extends AppBaseActivity {
             int itemId = item.getItemId();
             if (itemId == R.id.navigation_contacts) {
                 if (viewPager.getCurrentItem() != CONTACTS_TAB_INDEX) {
-                    viewPager.setCurrentItem(CONTACTS_TAB_INDEX);
+                    showTab(CONTACTS_TAB_INDEX);
                 }
                 return true;
             }
             if (itemId == R.id.navigation_groups) {
                 if (viewPager.getCurrentItem() != GROUPS_TAB_INDEX) {
-                    viewPager.setCurrentItem(GROUPS_TAB_INDEX);
+                    showTab(GROUPS_TAB_INDEX);
                 }
                 return true;
             }
             if (itemId == R.id.navigation_dialer) {
                 if (viewPager.getCurrentItem() != DIALER_TAB_INDEX) {
-                    viewPager.setCurrentItem(DIALER_TAB_INDEX);
+                    showTab(DIALER_TAB_INDEX);
                 }
                 return true;
             }
@@ -564,6 +504,11 @@ public class MainActivity extends AppBaseActivity {
     private static <T extends Fragment> T existingFragmentOrNew(List<Fragment> fragmentsList, Class<T> fragmentClass, T fallback) {
         Fragment existing = Common.findOrNull(fragmentsList, fragmentClass::isInstance);
         return existing == null ? fallback : fragmentClass.cast(existing);
+    }
+
+    private void showTab(int tabIndex) {
+        if (viewPager == null) return;
+        viewPager.setCurrentItem(tabIndex, false);
     }
 
     private void selectTab(int position) {

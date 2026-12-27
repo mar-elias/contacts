@@ -14,6 +14,7 @@
     <string name="exporting_contacts_started">Started exporting contacts</string>
     <string name="title_activity_tabbed">TabbedActivity</string>
     <string name="export">Export</string>
+    <string name="backup">Backup</string>
     <string name="exporttophonecontacts">Export to contacts app</string>
     <string name="add_contact">Add contact</string>
     <string name="delete">Delete</string>

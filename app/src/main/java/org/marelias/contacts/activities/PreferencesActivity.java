@@ -1,11 +1,15 @@
 package org.marelias.contacts.activities;
 
 
+import static android.Manifest.permission.WRITE_EXTERNAL_STORAGE;
 import static android.app.role.RoleManager.ROLE_CALL_SCREENING;
+import static android.widget.Toast.LENGTH_LONG;
 import static android.widget.Toast.LENGTH_SHORT;
+import static android.widget.Toast.makeText;
 //import static open.fontscaling.SharePrefUtil.TEXT_SIZE_SCALING_SHARED_PREF_KEY;
 import static org.marelias.contacts.utils.AndroidUtils.STORAGE_LOCATION_CHOOSER_RESULT;
 import static org.marelias.contacts.utils.AndroidUtils.blockUIUntil;
+import static org.marelias.contacts.utils.AndroidUtils.hasPermission;
 import static org.marelias.contacts.utils.AndroidUtils.pickADirectory;
 import static org.marelias.contacts.utils.AndroidUtils.runOnMainDelayed;
 import static org.marelias.contacts.utils.DomainUtils.handleExportLocationChooserResult;
@@ -64,12 +68,18 @@ import java.util.HashMap;
 
 //import open.fontscaling.FontScalePreferenceHandler;
 import org.marelias.contacts.R;
+import org.marelias.contacts.actions.ExportMenuItemClickHandler;
 import org.marelias.contacts.data.datastore.ContactsDataStore;
 
 public class PreferencesActivity extends AppBaseActivity {
 
     public static final String PREFERENCE_FRAGMENT_TRANSACTION_TAG = "preference";
     public static final int REQUEST_TO_BECOMING_CALL_SCREENER = 22557;
+    public static final int IMPORT_FILE_CHOOSER_RESULT = 467;
+    public static final int EXPORT_STORAGE_PERMISSION_REQUEST = 123;
+    public static final String BACKUP_PREF_GROUP = "Backup";
+    public static final String BACKUP_IMPORT_PREF_KEY = "BACKUP_IMPORT";
+    public static final String BACKUP_EXPORT_PREF_KEY = "BACKUP_EXPORT";
     public static final String GENERAL_PREF_GROUP = "General";
     public static final String EXPORT_PREF_GROUP = "Export";
     public static final String CALL_FILTERING_PREF_GROUP = "CallFiltering";
@@ -111,7 +121,19 @@ public class PreferencesActivity extends AppBaseActivity {
             addPreferencesFromResource(R.xml.app_preferences);
             addConditionalPreferences();
 //            initFontScalePreference();
+            initBackupPreferences();
             initExportPreferences();
+        }
+
+        private void initBackupPreferences() {
+            findPreference(BACKUP_IMPORT_PREF_KEY).setOnPreferenceClickListener(preference -> {
+                ((PreferencesActivity) activity).importContacts();
+                return true;
+            });
+            findPreference(BACKUP_EXPORT_PREF_KEY).setOnPreferenceClickListener(preference -> {
+                ((PreferencesActivity) activity).exportContacts();
+                return true;
+            });
         }
 
         private void addConditionalPreferences() {
@@ -304,8 +326,56 @@ public class PreferencesActivity extends AppBaseActivity {
             handleExportLocationChooserResult(data, this);
             return;
         }
-
+        if (requestCode == IMPORT_FILE_CHOOSER_RESULT) {
+            if (data == null) return;
+            startActivity(
+                new Intent(this, ImportVcardActivity.class)
+                    .setData(data.getData())
+            );
+        }
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == EXPORT_STORAGE_PERMISSION_REQUEST) exportContacts();
+    }
+
+    private void importContacts() {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                        .setType("*/*"),
+                    IMPORT_FILE_CHOOSER_RESULT);
+            } else startActivityForResult(
+                new Intent(Intent.ACTION_PICK),
+                IMPORT_FILE_CHOOSER_RESULT);
+        } catch (Exception e) {
+            makeText(this, R.string.no_app_found_for_action_open_document, LENGTH_SHORT).show();
+        }
+    }
+
+    private void exportContacts() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (!hasExportLocation(this)) {
+                Toast.makeText(this, R.string.choose_create_export_location, LENGTH_LONG).show();
+                return;
+            }
+            new ExportMenuItemClickHandler(this).onMenuItemClick(null);
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (!hasPermission(WRITE_EXTERNAL_STORAGE, this)) {
+                Toast.makeText(this, R.string.grant_storage_permisson_detail, LENGTH_LONG).show();
+                requestPermissions(new String[]{WRITE_EXTERNAL_STORAGE}, EXPORT_STORAGE_PERMISSION_REQUEST);
+                return;
+            }
+        }
+        if (!hasExportLocation(this)) {
+            Toast.makeText(this, R.string.choose_create_export_location, LENGTH_LONG).show();
+            return;
+        }
+        new ExportMenuItemClickHandler(this).onMenuItemClick(null);
+    }
 
 }

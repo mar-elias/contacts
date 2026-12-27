@@ -64,7 +64,7 @@
         android:text="@string/start"
         android:visibility="gone" />
 
-    <androidx.viewpager.widget.ViewPager
+    <org.marelias.contacts.components.NonSwipeableViewPager
         android:layout_below="@id/start_button"
         android:layout_above="@id/bottom_button_bar"
         android:id="@+id/view_pager"
