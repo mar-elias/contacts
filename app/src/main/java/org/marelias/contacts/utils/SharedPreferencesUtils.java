@@ -56,7 +56,6 @@ public class SharedPreferencesUtils {
     public static final String SORT_MODE_NAME = "name";
     public static final String SORT_MODE_DATE = "date";
     public static final String SORT_MODE_GROUP = "group";
-    public static final String LOCK_TO_PORTRAIT = "lockToPortrait";
     public static final String SINGLE_CONTACT_WIDGET_TO_CONTACT_MAPPING = "singleContactWidgetToContactMapping";
     public static final String SHOULD_ASK_FOR_PERMISSIONS = "SHOULD_ASK_FOR_PERMISSIONS";
 //    public static final String LAST_DEFAULT_TAB_LAUNCH_TIME_SHARED_PREF_KEY = "LAST_DEFAULT_TAB_LAUNCH_TIME";
@@ -217,10 +216,6 @@ public class SharedPreferencesUtils {
 
     public static void setSortContactsMode(String sortMode, Context context) {
         updatePreference(SORT_CONTACTS_MODE, sortMode, context);
-    }
-
-    public static boolean shouldLockToPortrait(Context context) {
-        return getBoolean(LOCK_TO_PORTRAIT, true, context);
     }
 
     public static boolean shouldAskForPermissions(Context context) {
